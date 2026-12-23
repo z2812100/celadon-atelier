@@ -1,0 +1,18 @@
+{
+  "name": "天工瓷坊 · Celadon Atelier",
+  "short_name": "天工瓷坊",
+  "description": "随时随地拉坯制瓷、茶室试壶、《碎玉重生》三维考古、同坯四窑实验与 800 年百年窑记",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3efe6",
+  "theme_color": "#f3efe6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

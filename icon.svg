@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sealBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b63b2d"/>
+      <stop offset="100%" stop-color="#8c2419"/>
+    </linearGradient>
+    <linearGradient id="celadonVase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e3f1ed"/>
+      <stop offset="55%" stop-color="#8ebbb2"/>
+      <stop offset="100%" stop-color="#4e7e76"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sealBg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="72" fill="none" stroke="#f5e6cc" stroke-opacity="0.45" stroke-width="8"/>
+  <rect x="46" y="46" width="420" height="420" rx="58" fill="none" stroke="#f5e6cc" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- Graceful Song Yuhuchun Silhouette -->
+  <path d="M214 114 C214 128, 224 146, 224 176 C224 218, 162 252, 162 322 C162 380, 198 408, 214 418 L298 418 C314 408, 350 380, 350 322 C350 252, 288 218, 288 176 C288 146, 298 128, 298 114 C284 122, 228 122, 214 114 Z" fill="url(#celadonVase)" stroke="#faf4e8" stroke-width="6" stroke-linejoin="round"/>
+  <ellipse cx="256" cy="114" rx="42" ry="9" fill="#f2f8f5" stroke="#faf4e8" stroke-width="4"/>
+  <!-- Delicate 24K Kintsugi Gold Vein -->
+  <path d="M222 252 L248 286 L236 322 L274 366 L266 408 M248 286 L292 308" fill="none" stroke="#f6ce69" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

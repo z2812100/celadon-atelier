@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3efe6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="天工瓷坊" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>天工瓷坊 · Celadon Atelier v5.5</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-paper mob-tab-tools">
+  <div id="app" class="app-shell">
+    <!-- Top Museum Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">瓷</div>
+        <div class="brand-text">
+          <div class="brand-title">天工瓷坊 <span class="brand-sub">CELADON ATELIER v5.0</span></div>
+          <div class="brand-tagline">试壶 · 碎玉 · 窑火 · 百年窑记</div>
+        </div>
+      </div>
+
+      <nav class="stepper" aria-label="制瓷工序">
+        <button class="step-btn active" data-stage="sculpt">
+          <span class="step-num">壹</span>
+          <span class="step-label">塑形拼壶</span>
+        </button>
+        <span class="step-sep">/</span>
+        <button class="step-btn" data-stage="glaze">
+          <span class="step-num">贰</span>
+          <span class="step-label">笔墨施釉</span>
+        </button>
+        <span class="step-sep">/</span>
+        <button class="step-btn" data-stage="fire">
+          <span class="step-num">叁</span>
+          <span class="step-label">烧成实验</span>
+        </button>
+        <span class="step-sep">/</span>
+        <button class="step-btn" data-stage="gallery">
+          <span class="step-num">肆</span>
+          <span class="step-label">鉴赏传世</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="模式切换">
+          <button id="btnModeArchive" class="mode-pill active">失传复原</button>
+          <button id="btnModeCommission" class="mode-pill">御窑委托</button>
+          <button id="btnModeDaily" class="mode-pill">每日特旨</button>
+          <button id="btnModeFree" class="mode-pill">自由窑坊</button>
+        </div>
+        <button id="btnOpenSherdLab" class="icon-btn sherd-launch-btn" title="进入《碎玉重生》三维碎片考古复原台">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/><line x1="12" y1="2" x2="9" y2="12"/><line x1="9" y1="12" x2="18" y2="21"/><line x1="9" y1="12" x2="2" y2="8.5"/></svg>
+          <span>碎玉重生</span>
+        </button>
+        <button id="btnCompendium" class="icon-btn" title="名窑图鉴与匠师品阶">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span id="rankLabel">图鉴</span>
+          <span id="traitCountBadge" class="badge">0/12</span>
+        </button>
+        <button id="btnTheme" class="icon-btn" title="切换展厅昼夜">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+          <span id="themeLabel">夜展</span>
+        </button>
+        <button id="btnShelf" class="icon-btn" title="博古架藏品与私人三维瓷博馆">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+          <span>瓷博馆</span>
+          <span id="shelfCount" class="badge">0</span>
+        </button>
+        <button id="btnInstallPwa" class="icon-btn hidden" title="安装到手机主屏幕或电脑桌面，离线随时畅玩">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>安装</span>
+        </button>
+        <button id="btnOnboarding" class="icon-btn" title="一分钟快速上手引导">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+        <button id="btnSound" class="icon-btn" title="音效开关">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Craft Dock -->
+      <aside class="panel panel-left" id="toolDock">
+        <!-- STAGE 1: SCULPT + ASYMMETRIC + PARAMETRIC TEAPOT PARTS -->
+        <section class="stage-panel" data-panel="sculpt">
+          <div class="panel-section">
+            <div class="section-head-row">
+              <div class="section-title">拉坯与非对称塑形</div>
+              <button id="btnClearAsym" class="mini-link-btn" title="抚平局部捏塑与浮雕，保留主体器型">抚平异形</button>
+            </div>
+            <div class="tool-grid">
+              <button class="tool-card active" data-sculpt-tool="shape">
+                <span class="tool-name">推拉成形</span>
+                <span class="tool-desc">体积守恒 · 束腹提颈</span>
+              </button>
+              <button class="tool-card" data-sculpt-tool="smooth">
+                <span class="tool-name">修光定心</span>
+                <span class="tool-desc">抚平旋纹 · 消除偏心</span>
+              </button>
+              <button class="tool-card" data-sculpt-tool="pinch">
+                <span class="tool-name">细束收口</span>
+                <span class="tool-desc">收紧颈腰 · 泥向上延</span>
+              </button>
+              <button class="tool-card" data-sculpt-tool="flare">
+                <span class="tool-name">扩腹撇口</span>
+                <span class="tool-desc">外展腹径 · 坯壁渐薄</span>
+              </button>
+              <button class="tool-card accent-tool" data-sculpt-tool="local_push">
+                <span class="tool-name">局部捏塑</span>
+                <span class="tool-desc">停盘手捏 · 3D 联动重心</span>
+              </button>
+              <button class="tool-card accent-tool" data-sculpt-tool="relief">
+                <span class="tool-name">阳刻浮雕</span>
+                <span class="tool-desc">器身堆泥 · 立体刻花</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multi-Part Ceramic Attachments -->
+          <div class="panel-section">
+            <div class="section-title">多部件泥坯拼接</div>
+            <div class="preset-chips" id="attachmentChips">
+              <button class="chip active" data-attach="none">素器无附</button>
+              <button class="chip" data-attach="teapot">执壶流柄</button>
+              <button class="chip" data-attach="guan_ears">官窑贯耳</button>
+              <button class="chip" data-attach="beast_ears">古韵双耳</button>
+              <button class="chip" data-attach="tripod">三足立耳</button>
+            </div>
+            <div id="attachDesc" class="micro-note">纯拉坯素器；选「执壶流柄」可自由调节流嘴、盖口、壶柄并在茶室试倒真茶</div>
+          </div>
+
+          <!-- v5.0 Parametric Functional Teapot Parts Panel (auto-shown when attachment === 'teapot') -->
+          <div class="panel-section hidden" id="partParamsSection">
+            <div class="section-head-row">
+              <div class="section-title">执壶自由部件参数</div>
+              <button id="btnResetParts" class="mini-link-btn">归正法度</button>
+            </div>
+            <div class="slider-row">
+              <label for="ppSpoutAngle">壶嘴倾角（负值倒灌）</label>
+              <span id="ppSpoutAngleVal" class="mono">26°</span>
+            </div>
+            <input id="ppSpoutAngle" type="range" min="-35" max="55" step="1" value="26" />
+
+            <div class="slider-row">
+              <label for="ppSpoutBore">壶嘴中空口径</label>
+              <span id="ppSpoutBoreVal" class="mono">9 mm</span>
+            </div>
+            <input id="ppSpoutBore" type="range" min="4" max="16" step="0.5" value="9" />
+
+            <div class="slider-row">
+              <label for="ppSpoutLen">壶嘴长度</label>
+              <span id="ppSpoutLenVal" class="mono">0.90</span>
+            </div>
+            <input id="ppSpoutLen" type="range" min="0.55" max="1.25" step="0.05" value="0.90" />
+
+            <div class="slider-row">
+              <label for="ppLidFit">壶盖密合比例</label>
+              <span id="ppLidFitVal" class="mono">100%</span>
+            </div>
+            <input id="ppLidFit" type="range" min="0.68" max="1.15" step="0.01" value="1.00" />
+
+            <div class="slider-row">
+              <label for="ppHandleGap">壶柄贴合间隙（悬空测试）</label>
+              <span id="ppHandleGapVal" class="mono">0.0 cm</span>
+            </div>
+            <input id="ppHandleGap" type="range" min="0" max="0.16" step="0.01" value="0" />
+
+            <div class="slider-row">
+              <label for="ppFootShift">底足支撑偏移（偏心测试）</label>
+              <span id="ppFootShiftVal" class="mono">0.0 cm</span>
+            </div>
+            <input id="ppFootShift" type="range" min="-0.26" max="0.26" step="0.02" value="0" />
+
+            <div id="teapotPrecheckNote" class="micro-note">器用预检：容积 — mL · 剖面可直视中空流道</div>
+            <div class="action-row compact">
+              <button id="btnInspectSpoutCut" class="btn-secondary sm">剖面查流道</button>
+              <button id="btnQuickTeaRoom" class="btn-gold sm">入茶室试壶</button>
+            </div>
+          </div>
+
+          <!-- Clay Physics Telemetry (3D Volume + CoM + Wall Stress) -->
+          <div class="panel-section">
+            <div class="section-title">三维泥性与重心状态</div>
+            <div class="meter-block">
+              <div class="slider-row">
+                <span>泥坯含水度</span>
+                <span id="moistureVal" class="mono">92%</span>
+              </div>
+              <div class="meter-track"><div id="moistureBar" class="meter-fill water" style="width:92%"></div></div>
+            </div>
+            <div class="meter-block">
+              <div class="slider-row">
+                <span>结构稳定度</span>
+                <span id="stabilityVal" class="mono">100%</span>
+              </div>
+              <div class="meter-track"><div id="stabilityBar" class="meter-fill ok" style="width:100%"></div></div>
+              <div id="stabilityHint" class="micro-note">最薄壁 14.2 mm · 泥体 — cm³ · 重心偏移 0.0 cm</div>
+            </div>
+            <button id="btnAddWater" class="btn-secondary full-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              蘸水润泥（空格键）
+            </button>
+          </div>
+
+          <div class="panel-section">
+            <div class="slider-row">
+              <label for="sculptBrushSize">手掌跨度</label>
+              <span id="sculptBrushSizeVal" class="mono">中</span>
+            </div>
+            <input id="sculptBrushSize" type="range" min="0.08" max="0.34" step="0.01" value="0.18" />
+
+            <div class="slider-row">
+              <label for="sculptStrength">推拉力度</label>
+              <span id="sculptStrengthVal" class="mono">65%</span>
+            </div>
+            <input id="sculptStrength" type="range" min="0.25" max="1.2" step="0.05" value="0.65" />
+
+            <div class="slider-row">
+              <label for="wheelSpeed">拉坯转速</label>
+              <span id="wheelSpeedVal" class="mono">58 RPM</span>
+            </div>
+            <input id="wheelSpeed" type="range" min="15" max="115" step="2" value="58" />
+          </div>
+
+          <!-- Free Studio Only Presets (STRICTLY Hidden in Archive, Commission & Daily Modes!) -->
+          <div class="panel-section hidden" id="presetSection">
+            <div class="section-title">自由坯型起手</div>
+            <div class="preset-chips" id="presetChips">
+              <button class="chip" data-preset="cylinder">初坯柱</button>
+              <button class="chip" data-preset="teabowl">莲瓣盏</button>
+              <button class="chip" data-preset="teapot_body">执壶坯</button>
+              <button class="chip" data-preset="censer">三足香炉</button>
+              <button class="chip" data-preset="yuhuchun">玉壶春</button>
+              <button class="chip" data-preset="meiping">梅瓶</button>
+              <button class="chip" data-preset="gourd">葫芦瓶</button>
+              <button class="chip" data-preset="shangping">赏瓶</button>
+            </div>
+          </div>
+
+          <div class="panel-section action-row compact">
+            <button id="btnUndoSculpt" class="btn-secondary" title="撤销 (Ctrl+Z)">撤销</button>
+            <button id="btnResetClay" class="btn-secondary">收泥重拉</button>
+          </div>
+        </section>
+
+        <!-- STAGE 2: GLAZE & CALLIGRAPHIC INK-WASH PAINT + 2D UNWRAP STUDIO -->
+        <section class="stage-panel hidden" data-panel="glaze">
+          <div class="panel-section">
+            <div class="section-title">名窑施釉</div>
+            <div class="glaze-grid" id="glazeGrid"></div>
+            <div class="slider-row" style="margin-top:4px">
+              <label for="glazeThickness">釉层厚薄</label>
+              <span id="glazeThicknessVal" class="mono">标准</span>
+            </div>
+            <input id="glazeThickness" type="range" min="0.35" max="1.35" step="0.05" value="0.85" />
+          </div>
+
+          <div class="panel-section">
+            <div class="section-head-row">
+              <div class="section-title">笔墨彩料与描金</div>
+              <button id="btnToggleUnwrap" class="mini-link-btn accent-link">曲面展开画室</button>
+            </div>
+            <div class="pigment-row" id="pigmentRow"></div>
+
+            <div class="tool-subrow">
+              <button class="chip active" data-paint-mode="brush">毛笔绘</button>
+              <button class="chip" data-paint-mode="band">旋盘弦纹</button>
+              <button class="chip" data-paint-mode="stamp">青花纹样</button>
+              <button class="chip" data-paint-mode="erase">洗去</button>
+            </div>
+
+            <div id="stampPicker" class="stamp-grid hidden">
+              <button class="stamp-btn active" data-stamp="lotus">分水莲花</button>
+              <button class="stamp-btn" data-stamp="cloud">如意祥云</button>
+              <button class="stamp-btn" data-stamp="wave">海水江崖</button>
+              <button class="stamp-btn" data-stamp="meander">回纹锦带</button>
+              <button class="stamp-btn" data-stamp="bamboo">清风墨竹</button>
+              <button class="stamp-btn" data-stamp="plum">折枝寒梅</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="slider-row">
+              <label for="paintSize">笔锋粗细（随运笔提按）</label>
+              <span id="paintSizeVal" class="mono">20 px</span>
+            </div>
+            <input id="paintSize" type="range" min="5" max="54" step="1" value="20" />
+
+            <div class="slider-row">
+              <label for="paintMoisture">笔毫含水（晕染 / 飞白）</label>
+              <span id="paintMoistureVal" class="mono">48%</span>
+            </div>
+            <input id="paintMoisture" type="range" min="0.1" max="1.0" step="0.05" value="0.48" />
+
+            <div class="slider-row">
+              <label for="paintDensity">分水浓淡（叠笔积色）</label>
+              <span id="paintDensityVal" class="mono">85%</span>
+            </div>
+            <input id="paintDensity" type="range" min="0.25" max="1.0" step="0.05" value="0.85" />
+
+            <div class="slider-row">
+              <label>周向对称</label>
+              <div class="sym-group" id="symGroup">
+                <button class="sym-btn" data-sym="1">1×</button>
+                <button class="sym-btn active" data-sym="4">4×</button>
+                <button class="sym-btn" data-sym="6">6×</button>
+                <button class="sym-btn" data-sym="8">8×</button>
+              </div>
+            </div>
+
+            <div id="compositionHint" class="micro-note">纹饰构图：尚无彩绘 · 速度越快笔锋越细，叠笔自然分水</div>
+
+            <div class="action-row compact">
+              <button id="btnToggleSpinGlaze" class="btn-secondary">暂停转盘</button>
+              <button id="btnClearPaint" class="btn-secondary">洗净彩绘</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE 3: KILN FIRING CURVE + KILN LAB + REPRODUCIBLE RECIPES -->
+        <section class="stage-panel hidden" data-panel="fire">
+          <div class="panel-section">
+            <div class="section-head-row">
+              <div class="section-title">实时烧成曲线</div>
+              <button id="btnOpenKilnLab" class="mini-link-btn accent-link">同坯四窑实验</button>
+            </div>
+            <canvas id="kilnCurveCanvas" class="curve-canvas" width="244" height="126"></canvas>
+            <div id="glazeCurveAdvice" class="micro-note">推荐曲线：1250–1295°C 强还原保温 · 急冷催片</div>
+
+            <div class="kiln-meter">
+              <div class="kiln-meter-head">
+                <span id="kilnPhaseText" class="kiln-phase">素坯待入窑</span>
+                <span id="soakAccText" class="mono">甜区稳控 —</span>
+              </div>
+              <div id="kilnTempDisplay" class="kiln-temp mono">26 °C</div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">窑炉实时操控与私房配方</div>
+
+            <div class="seg-row" id="fireModeGroup">
+              <button class="chip active" data-fire-mode="manual">手控烧成曲线</button>
+              <button class="chip" data-fire-mode="auto">新手辅助烧制</button>
+            </div>
+
+            <div id="autoTempGroup" class="hidden">
+              <div class="slider-row" style="margin-top:4px">
+                <label for="kilnTargetTemp">辅助目标窑温</label>
+                <span id="kilnTargetTempVal" class="mono">1280 °C</span>
+              </div>
+              <input id="kilnTargetTemp" type="range" min="1140" max="1340" step="10" value="1280" />
+            </div>
+
+            <div class="section-subtitle">气氛风门（烧制中按 A 实时切换）</div>
+            <div class="seg-row" id="atmoGroup">
+              <button class="chip active" data-atmo="reduction">还原焰 · 闭风</button>
+              <button class="chip" data-atmo="oxidation">氧化焰 · 通风</button>
+            </div>
+
+            <div class="section-subtitle">冷却闸门（烧制中按 C 实时切换）</div>
+            <div class="seg-row" id="coolGroup">
+              <button class="chip active" data-cool="slow">缓冷养釉</button>
+              <button class="chip" data-cool="quench">急冷开片</button>
+            </div>
+
+            <div class="seed-row">
+              <label for="kilnSeedInput">窑变种子</label>
+              <input id="kilnSeedInput" class="text-input sm-seed mono" type="text" placeholder="随机" title="留空随机；输入相同种子+相同参数可 100% 复现窑变" />
+              <button id="btnImportRecipe" class="mini-link-btn">导入配方</button>
+              <input id="recipeFileInput" type="file" accept=".json" class="hidden" />
+            </div>
+
+            <div id="kilnTempHint" class="micro-note">注：本窑温与曲线为游戏内数值模拟，非现实烧瓷指南。</div>
+
+            <button id="btnBellows" class="btn-bellows full-btn" disabled>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2c.5 4.5 4.5 6.5 4.5 11a4.5 4.5 0 0 1-9 0c0-2 .8-3.6 2-5-.2 1.8.8 3 2 3 .3-2.5-.4-5.5.5-9z"/></svg>
+              按住鼓风添薪（空格）
+            </button>
+
+            <button id="btnStartFiring" class="btn-fire full-btn">封窑点火</button>
+          </div>
+        </section>
+
+        <!-- STAGE 4: GALLERY + MANUAL KINTSUGI + 800-YEAR CHRONICLE + TEA ROOM -->
+        <section class="stage-panel hidden" data-panel="gallery">
+          <!-- Normal Gallery Controls -->
+          <div id="galleryNormalDock" class="stage-subdock">
+            <!-- v5.0 Core Experience Launchers -->
+            <div class="panel-section">
+              <div class="section-title">器用试茶与百年窑记</div>
+              <div class="action-row compact">
+                <button id="btnOpenTeaRoom" class="btn-gold">茶室试壶</button>
+                <button id="btnOpenChronicle" class="btn-secondary accent-btn">百年窑记</button>
+              </div>
+              <div class="lighting-grid" id="lightingGrid" style="margin-top:2px">
+                <button class="chip active" data-light="morning">素纸天光</button>
+                <button class="chip" data-light="palace">故宫暖阳</button>
+                <button class="chip" data-light="museum">墨玉夜展</button>
+                <button class="chip" data-light="kiln">窑火余晖</button>
+              </div>
+              <label class="toggle-row">
+                <span>展台缓转</span>
+                <input id="toggleAutoRotate" type="checkbox" checked />
+              </label>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">鉴藏、配方与资产导出</div>
+              <div class="export-stack">
+                <button id="btnTapRing" class="btn-secondary">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  叩瓷听声（3D 几何推演音）
+                </button>
+                <button id="btnExportGlb" class="btn-secondary accent-btn">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                  导出米制真窑变模型 (.GLB)
+                </button>
+                <div class="action-row compact">
+                  <button id="btnExportObj" class="btn-secondary sm">导出 .OBJ</button>
+                  <button id="btnExportPoster" class="btn-secondary sm">藏品图录</button>
+                </div>
+                <div class="action-row compact">
+                  <button id="btnExportRecipe" class="btn-secondary sm">存窑火配方</button>
+                  <button id="btnRecordVideo" class="btn-secondary sm">环拍影像</button>
+                </div>
+                <div class="action-row compact">
+                  <button id="btnExportProject" class="btn-secondary sm">导出工程</button>
+                  <button id="btnImportProject" class="btn-secondary sm">导入工程</button>
+                  <input id="projectFileInput" type="file" accept=".json" class="hidden" />
+                </div>
+              </div>
+              <div id="recordStatus" class="record-status hidden">
+                <span class="rec-dot"></span>
+                <span id="recordStatusText">正在录制环拍影像…</span>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">铭题、底款与展柜铭牌</div>
+              <input id="vesselNameInput" class="text-input" type="text" maxlength="22" value="素面圆口瓶" />
+              <div class="seal-input-row">
+                <label for="customSealInput">器底四字款</label>
+                <input id="customSealInput" class="text-input sm-seal" type="text" maxlength="4" value="天工瓷坊" />
+              </div>
+              <textarea id="plaqueInput" class="text-area" rows="2" maxlength="100" placeholder="自动依实际完成工序生成履历，亦可手工润色…"></textarea>
+              <div class="action-row compact">
+                <button id="btnSaveShelf" class="btn-primary">收入瓷博馆</button>
+                <button id="btnNewPiece" class="btn-secondary">新开一窑</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive 4-Stage Manual Kintsugi Workshop Panel -->
+          <div id="kintsugiWorkshopDock" class="stage-subdock hidden">
+            <div class="panel-section">
+              <div class="section-head-row">
+                <div class="section-title">手艺金缮工坊</div>
+                <button id="btnExitKintsugi" class="mini-link-btn">返回鉴赏</button>
+              </div>
+              <div class="kintsugi-steps" id="kintsugiStageTabs">
+                <button class="ks-step active" data-ks-stage="find">壹·寻裂</button>
+                <button class="ks-step" data-ks-stage="lacquer">贰·填漆</button>
+                <button class="ks-step" data-ks-stage="powder">叁·敷金</button>
+                <button class="ks-step" data-ks-stage="polish">肆·打磨</button>
+              </div>
+              <p id="kintsugiStepGuide" class="micro-note"><strong>壹·寻裂：</strong>旋转瓷器，轻点器身 3 处脉动赤红裂口节点完成勘裂固胎。</p>
+            </div>
+
+            <div id="kintsugiMetalSection" class="panel-section hidden">
+              <div class="section-title">敷粉金属择料</div>
+              <div class="metal-row" id="kintsugiMetalRow">
+                <button class="metal-btn active" data-metal="0"><span class="metal-swatch gold"></span>24K 赤金</button>
+                <button class="metal-btn" data-metal="1"><span class="metal-swatch silver"></span>素月纯银</button>
+                <button class="metal-btn" data-metal="2"><span class="metal-swatch copper"></span>赤铜古红</button>
+              </div>
+            </div>
+
+            <div id="kintsugiBrushSection" class="panel-section hidden">
+              <div class="slider-row">
+                <label for="kintsugiBrushSize">修缮笔锋</label>
+                <span id="kintsugiBrushVal" class="mono">11 px</span>
+              </div>
+              <input id="kintsugiBrushSize" type="range" min="6" max="24" step="1" value="11" />
+            </div>
+
+            <div class="panel-section">
+              <div class="section-head-row">
+                <div class="section-title">四道工序独立质检</div>
+                <span id="ksLiveScore" class="mono ks-score-pill">0 分</span>
+              </div>
+              <div id="ksMissingWarn" class="micro-note warn-text">须依次完成寻裂(3/3)、填漆、敷金与打磨四道工序</div>
+              <div class="meter-block">
+                <div class="slider-row"><span>壹·勘裂定位</span><span id="ksNodesVal" class="mono">0 / 3</span></div>
+              </div>
+              <div class="meter-block">
+                <div class="slider-row"><span>贰·生漆封缝</span><span id="ksLacVal" class="mono">0%</span></div>
+                <div class="meter-track"><div id="ksLacBar" class="meter-fill ok" style="width:0%"></div></div>
+              </div>
+              <div class="meter-block">
+                <div class="slider-row"><span>叁·金属覆脉</span><span id="ksMetVal" class="mono">0%</span></div>
+                <div class="meter-track"><div id="ksMetBar" class="meter-fill warn" style="width:0%"></div></div>
+              </div>
+              <div class="meter-block">
+                <div class="slider-row"><span>走缝精度（防溢）</span><span id="ksPrecVal" class="mono">100%</span></div>
+                <div class="meter-track"><div id="ksPrecBar" class="meter-fill water" style="width:100%"></div></div>
+              </div>
+              <div class="meter-block">
+                <div class="slider-row"><span>肆·推光打磨</span><span id="ksPolVal" class="mono">0%</span></div>
+                <div class="meter-track"><div id="ksPolBar" class="meter-fill ok" style="width:0%"></div></div>
+              </div>
+              <div class="action-row compact" style="margin-top:4px">
+                <button id="btnFocusCrack" class="btn-secondary">对准裂脉</button>
+                <button id="btnFinishKintsugi" class="btn-gold">完成定评</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- v5.0 「百年窑记」 800-Year Ceramic Chronicle Sub-Dock -->
+          <div id="chronicleDock" class="stage-subdock hidden">
+            <div class="panel-section">
+              <div class="section-head-row">
+                <div class="section-title">百年窑记 · 岁月推演</div>
+                <button id="btnExitChronicle" class="mini-link-btn">返回鉴赏</button>
+              </div>
+              <div class="slider-row">
+                <span id="chronicleEraLabel" class="kiln-phase">第 1 年 · 初出窑门</span>
+                <span id="chronicleRetention" class="mono">原胎留存 100%</span>
+              </div>
+              <input id="chronicleYearSlider" type="range" min="1" max="800" step="1" value="1" />
+              <div class="preset-chips" id="chronicleEraChips">
+                <button class="chip sm-chip active" data-year="1">1年</button>
+                <button class="chip sm-chip" data-year="15">15年</button>
+                <button class="chip sm-chip" data-year="65">65年</button>
+                <button class="chip sm-chip" data-year="146">146年</button>
+                <button class="chip sm-chip" data-year="360">360年</button>
+                <button class="chip sm-chip" data-year="800">800年</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">关键岁月抉择</div>
+              <div class="section-subtitle">初成安放（第 1 年）</div>
+              <div class="seg-row" id="chUsageGroup">
+                <button class="chip active" data-ch-usage="daily_tea">茶席日用</button>
+                <button class="chip" data-ch-usage="imperial_vault">秘阁供赏</button>
+              </div>
+              <div class="section-subtitle">岁月包浆（第 65 年）</div>
+              <div class="seg-row" id="chCareGroup">
+                <button class="chip active" data-ch-care="keep_patina">保留茶沁</button>
+                <button class="chip" data-ch-care="gentle_polish">素绢拭釉</button>
+              </div>
+              <div class="section-subtitle">迁藏震损（约第 146 年）</div>
+              <div class="preset-chips" id="chDamageGroup">
+                <button class="chip sm-chip active" data-ch-dmg="gold_kintsugi">24K金缮</button>
+                <button class="chip sm-chip" data-ch-dmg="raw_lacquer">生漆素缮</button>
+                <button class="chip sm-chip" data-ch-dmg="leave_cracked">封存原裂</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-title">传世档案（虚构推演）</div>
+              <div id="chronicleBioBox" class="chronicle-bio"></div>
+              <div id="chronicleEventList" class="chronicle-events"></div>
+              <div class="micro-note">注：以上历史年表为程序化虚构推演，存档刷新后可完整恢复。</div>
+              <button id="btnChronicleToSherds" class="btn-gold full-btn">跨越八百年 · 送回考古台碎玉重生</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Central 3D Viewport -->
+      <section class="stage-viewport" id="viewportWrap">
+        <canvas id="glCanvas"></canvas>
+        <!-- v5.0 Real-Time 2.8× Optical Glaze & Kintsugi Loupe -->
+        <canvas id="loupeCanvas" class="loupe-canvas hidden" width="168" height="168"></canvas>
+
+        <div class="viewport-hud-top">
+          <div id="stageHint" class="hud-pill">拖动泥坯塑形 · 空白处旋转视角 · 空格键蘸水润泥</div>
+          <div class="hud-top-right">
+            <button id="btnToggleSpecialDrawer" class="hud-pill hud-btn hidden" title="展开或收起浮动操作面板">
+              <span id="specialDrawerToggleText">收起面板</span>
+            </button>
+            <button id="btnCutaway" class="hud-pill hud-btn" title="实时三维纵剖面，查看动态坯壁与中空壶嘴流道">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 2"/><path d="M12 4C8 4 6 8 6 12s2 8 6 8"/></svg>
+              <span>剖面检视</span>
+            </button>
+            <button id="btnLoupe" class="hud-pill hud-btn" title="2.8× 釉面与金缮光学放大镜">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>放大镜</span>
+            </button>
+            <div id="acousticBadge" class="hud-pill hidden">推演器声 <span id="acousticHz" class="mono">496 Hz</span></div>
+          </div>
+        </div>
+
+        <!-- v5.0 Docked 2D UV Unroll Painting Studio -->
+        <div id="unwrapPanel" class="unwrap-panel hidden">
+          <div class="unwrap-head">
+            <span><strong>二维曲面展开画室</strong> · 实时同步贴合三维瓷身（支持周向接缝连续绘制）</span>
+            <button id="btnCloseUnwrap" class="mini-link-btn">收起画室</button>
+          </div>
+          <canvas id="unwrapCanvas" width="512" height="224"></canvas>
+        </div>
+
+        <!-- Collapse Recovery Banner -->
+        <div id="collapseOverlay" class="collapse-banner hidden">
+          <div class="collapse-title">坯体离心失稳 · 塌坯</div>
+          <div class="collapse-desc">坯壁拉得过薄或转速过快，泥胎未能承重。可撤销上一步或收泥重拉。</div>
+          <div class="action-row">
+            <button id="btnCollapseUndo" class="btn-primary">撤销至稳态</button>
+            <button id="btnCollapseReset" class="btn-secondary">收泥重拉</button>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Thumb Controls (Sculpt Water/Undo + Firing Manual Bellows) -->
+        <div id="mobileQuickBar" class="mobile-quick-bar">
+          <button id="btnMobWater" class="hud-pill hud-btn mob-qbtn">蘸水润泥</button>
+          <button id="btnMobUndo" class="hud-pill hud-btn mob-qbtn">撤销</button>
+          <button id="btnMobBellows" class="btn-bellows mob-bellows-btn hidden">按住鼓风添薪</button>
+        </div>
+
+        <!-- Mobile & Touch First-Person 3D Museum Virtual Walk D-Pad -->
+        <div id="fpsTouchPad" class="fps-touch-pad hidden" aria-label="展厅行走方向键">
+          <button class="fps-pad-btn up" data-fps-dir="fwd" aria-label="前进">▲</button>
+          <div class="fps-pad-mid">
+            <button class="fps-pad-btn" data-fps-dir="left" aria-label="左移">◄</button>
+            <button class="fps-pad-btn" data-fps-dir="back" aria-label="后退">▼</button>
+            <button class="fps-pad-btn" data-fps-dir="right" aria-label="右移">►</button>
+          </div>
+        </div>
+
+        <!-- Single-Vessel Bottom HUD -->
+        <div id="singleHudBottom" class="viewport-hud-bottom">
+          <div class="spec-readout">
+            <span>高 <strong id="specHeight" class="mono">20.5</strong> cm</span>
+            <span class="dot">·</span>
+            <span>腹径 <strong id="specWidth" class="mono">11.8</strong> cm</span>
+            <span class="dot">·</span>
+            <span>壁厚 <strong id="specWall" class="mono">14.2</strong> mm</span>
+            <span class="dot">·</span>
+            <span>容积 <strong id="specVol" class="mono">680</strong> mL</span>
+          </div>
+          <div class="stage-nav-cta">
+            <button id="btnPrevStage" class="btn-ghost hidden">上一步</button>
+            <button id="btnNextStage" class="btn-primary">前往笔墨施釉</button>
+          </div>
+        </div>
+
+        <!-- === SPECIAL MODE A: CHINESE TEA ROOM POURING SANDBOX («茶室试壶») === -->
+        <aside id="teaRoomDock" class="special-drawer hidden">
+          <div class="museum-drawer-head">
+            <div>
+              <div class="md-title">中式茶室 · 实壶试水</div>
+              <div id="teaStatusNote" class="md-sub">拖动下方「倾壶角度」试倒茶汤</div>
+            </div>
+            <span id="teaEngBadge" class="md-seal">器用 —分</span>
+          </div>
+          <div class="md-history" id="teaLiveStats">
+            <div>壶内茶汤：<strong id="teaInPotVal">0 mL</strong></div>
+            <div>入盏茶汤：<strong id="teaInCupVal">0 / 240 mL</strong></div>
+            <div>当前流速：<strong id="teaFlowVal">0 mL/s</strong></div>
+            <div>洒漏滴溢：<strong id="teaSpillVal">0 mL</strong></div>
+          </div>
+          <div class="section-subtitle">五维器用工程检验</div>
+          <div class="tea-breakdown" id="teaBreakdownGrid">
+            <div><span>容量</span><strong id="tbCap">—</strong></div>
+            <div><span>出水</span><strong id="tbPour">—</strong></div>
+            <div><span>断水</span><strong id="tbCut">—</strong></div>
+            <div><span>稳定</span><strong id="tbStab">—</strong></div>
+            <div><span>密合</span><strong id="tbSeal">—</strong></div>
+          </div>
+          <div id="teaFaultBox" class="fault-list hidden"></div>
+        </aside>
+
+        <div id="teaRoomBar" class="showroom-bar hidden">
+          <div class="tea-tilt-wrap">
+            <label for="teaTiltSlider">倾壶角度</label>
+            <input id="teaTiltSlider" type="range" min="0" max="86" step="1" value="0" />
+            <span id="teaTiltVal" class="mono">0°</span>
+          </div>
+          <div class="showroom-actions">
+            <button id="btnTeaLid" class="btn-secondary">揭开壶盖</button>
+            <button id="btnTeaRefill" class="btn-secondary">注满茶汤</button>
+            <button id="btnTeaEmpty" class="btn-secondary">清空茶盏</button>
+            <button id="btnExitTeaRoom" class="btn-primary">返回工坊</button>
+          </div>
+        </div>
+
+        <!-- === SPECIAL MODE B: 《碎玉重生》 3D ARCHAEOLOGY WORKBENCH === -->
+        <aside id="sherdLabDock" class="special-drawer sherd-drawer hidden">
+          <div class="museum-drawer-head">
+            <div>
+              <div id="sherdTitle" class="md-title">碎玉重生 · 考古修复台</div>
+              <div id="sherdSub" class="md-sub">真实三维曲面双壁残片 · 带素胎断裂面</div>
+            </div>
+            <span id="sherdScoreBadge" class="md-seal">0 分</span>
+          </div>
+          <div class="sherd-stage-tabs" id="sherdStageTabs">
+            <button class="ks-step active" data-sh-stage="clean">壹·清理</button>
+            <button class="ks-step" data-sh-stage="inspect">贰·鉴别</button>
+            <button class="ks-step" data-sh-stage="assemble">叁·拼合</button>
+            <button class="ks-step" data-sh-stage="fill">肆·补缺</button>
+            <button class="ks-step" data-sh-stage="report">伍·报告</button>
+          </div>
+          <div id="sherdStageGuide" class="micro-note">在 3D 案台上拖动软刷清理残片泥土，或点选下方残片逐片清理。</div>
+          <div id="sherdChipList" class="sherd-chip-list"></div>
+
+          <!-- Stage-Specific Sherd Controls -->
+          <div id="sherdCleanBox" class="sherd-subbox">
+            <div class="slider-row"><span>清理进度</span><span id="sherdCleanPct" class="mono">0%</span></div>
+            <div class="action-row compact">
+              <button id="btnScrubSelected" class="btn-secondary sm">软刷清理此片</button>
+              <button id="btnScrubAll" class="btn-secondary sm">逐片精刷全部</button>
+            </div>
+          </div>
+
+          <div id="sherdInspectBox" class="sherd-subbox hidden">
+            <div id="sherdClueCard" class="md-history"></div>
+            <div class="action-row compact">
+              <button id="btnKeepSherd" class="btn-primary sm">确认为本器残片</button>
+              <button id="btnRejectSherd" class="btn-secondary sm">剔除异窑干扰片</button>
+            </div>
+          </div>
+
+          <div id="sherdAssembleBox" class="sherd-subbox hidden">
+            <div class="slider-row"><span>对位状态</span><span id="sherdAlignStatus" class="mono">待调整</span></div>
+            <div class="slider-row"><label for="shYawSlider">周向旋转</label><span id="shYawVal" class="mono">0°</span></div>
+            <input id="shYawSlider" type="range" min="-180" max="180" step="1" value="0" />
+            <div class="slider-row"><label for="shDySlider">上下高度</label><span id="shDyVal" class="mono">0.00</span></div>
+            <input id="shDySlider" type="range" min="-0.9" max="0.9" step="0.02" value="0" />
+            <div class="slider-row"><label for="shDrSlider">径向推入</label><span id="shDrVal" class="mono">0.50</span></div>
+            <input id="shDrSlider" type="range" min="0" max="1.1" step="0.02" value="0.5" />
+            <div class="action-row compact">
+              <button id="btnSnapSherd" class="btn-gold sm">吸附咬合</button>
+              <button id="btnForceGlueSherd" class="btn-secondary sm">强行粘合</button>
+            </div>
+          </div>
+
+          <div id="sherdFillBox" class="sherd-subbox hidden">
+            <div class="section-subtitle">遗失残片补缺方案</div>
+            <div class="seg-row" id="sherdFillModes">
+              <button class="chip active" data-fill-mode="bisque">曲面推演素胎补全</button>
+              <button class="chip" data-fill-mode="paint">补绘青花纹样</button>
+              <button class="chip" data-fill-mode="kintsugi">24K 金缮留残</button>
+              <button class="chip" data-fill-mode="gap">保留考古缺损</button>
+            </div>
+          </div>
+
+          <div id="sherdReportBox" class="sherd-subbox hidden">
+            <div id="sherdReportStats" class="md-history"></div>
+            <textarea id="sherdNoteInput" class="text-area" rows="2" maxlength="120" placeholder="撰写虚拟考古修复说明…"></textarea>
+            <div class="action-row compact">
+              <button id="btnSherdCompare" class="btn-secondary sm">修复前后对照</button>
+              <button id="btnSherdArchive" class="btn-gold sm">收入私人瓷博馆</button>
+            </div>
+          </div>
+        </aside>
+
+        <div id="sherdLabBar" class="showroom-bar hidden">
+          <div class="showroom-info">
+            <span class="commission-tag">碎玉重生 · 考古台</span>
+            <span id="sherdBarProgress" class="showroom-pick">清理 0% · 鉴别 0% · 拼合 1/7</span>
+          </div>
+          <div class="showroom-actions">
+            <button id="btnSherdNewQinghua" class="btn-secondary">青花赏瓶残件</button>
+            <button id="btnSherdNewRu" class="btn-secondary">汝窑天青残件</button>
+            <button id="btnSherdFromCurrent" class="btn-secondary">碎裂当前器物</button>
+            <button id="btnExitSherdLab" class="btn-primary">返回工坊</button>
+          </div>
+        </div>
+
+        <!-- === SPECIAL MODE C: 「窑火实验室」 4-WAY COMPARATIVE BENCH === -->
+        <aside id="kilnLabDock" class="special-drawer kilnlab-drawer hidden">
+          <div class="museum-drawer-head">
+            <div>
+              <div class="md-title">窑火实验室 · 同坯四窑</div>
+              <div class="md-sub">相同泥坯同步对比，同参数+同种子 100% 复现</div>
+            </div>
+            <button id="btnRunKilnLab" class="btn-fire sm">四窑试烧</button>
+          </div>
+          <div id="kilnLabRows" class="kiln-lab-rows"></div>
+          <div id="kilnLabTable" class="kiln-lab-table"></div>
+          <div class="micro-note">注：所有窑温、气氛与冷却参数均为游戏数值模拟，非现实陶瓷烧制操作指南。</div>
+        </aside>
+
+        <div id="kilnLabBar" class="showroom-bar hidden">
+          <div class="showroom-info">
+            <span class="commission-tag alt">同坯异烧对比</span>
+            <span id="kilnLabPickText" class="showroom-pick">轻点展台上任意样本，同步旋转对比窑变</span>
+          </div>
+          <div class="showroom-actions">
+            <button id="btnLabExportRecipe" class="btn-secondary">导出此样本配方 (.JSON)</button>
+            <button id="btnLabAdopt" class="btn-gold">采用此样本出窑</button>
+            <button id="btnExitKilnLab" class="btn-primary">返回工坊</button>
+          </div>
+        </div>
+
+        <!-- === SPECIAL MODE D: PRIVATE 3D MUSEUM === -->
+        <aside id="museumDrawer" class="museum-drawer hidden">
+          <div class="museum-drawer-head">
+            <div>
+              <div id="mdTitle" class="md-title">馆藏雅瓷</div>
+              <div id="mdSub" class="md-sub">名窑釉 · 正烧圆满</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span id="mdSeal" class="md-seal">天工雅器</span>
+              <button id="btnCloseMuseumDrawer" class="mini-link-btn" title="收起铭牌">收起</button>
+            </div>
+          </div>
+          <div id="mdHistory" class="md-history"></div>
+          <div id="mdChronicleBio" class="chronicle-bio hidden"></div>
+          <label class="md-plaque-label" for="museumPlaqueInput">展柜铭牌评注（可修改保存）</label>
+          <textarea id="museumPlaqueInput" class="text-area" rows="2" maxlength="100"></textarea>
+
+          <div id="museumCurateBox" class="curate-box hidden">
+            <div class="section-subtitle">独立展馆策展信息（写入导出的 .HTML）</div>
+            <input id="curateTitleInput" class="text-input sm-input" type="text" maxlength="28" placeholder="展览标题（如：宋韵瓷珍特展）" />
+            <input id="curateNameInput" class="text-input sm-input" type="text" maxlength="16" placeholder="策展人名号" />
+            <textarea id="curatePrefaceInput" class="text-area" rows="2" maxlength="120" placeholder="展览前言…"></textarea>
+            <button id="btnSaveCurateMeta" class="btn-primary sm full-btn">保存策展信息</button>
+          </div>
+
+          <div class="action-row compact">
+            <button id="btnSaveMuseumPlaque" class="btn-secondary">保存铭牌</button>
+            <button id="btnToggleCurateBox" class="btn-secondary">策展设置</button>
+            <button id="btnMuseumOverview" class="btn-secondary">全景视图</button>
+          </div>
+        </aside>
+
+        <div id="showroomBar" class="showroom-bar hidden">
+          <div class="showroom-info">
+            <span class="commission-tag alt">私人三维瓷博馆</span>
+            <span id="showroomPickText" class="showroom-pick">轻点展品叩瓷听音 · 可切换第一人称 WASD 漫游</span>
+          </div>
+          <div class="showroom-actions">
+            <button id="btnShowroomFps" class="btn-secondary">第一人称漫步 (WASD)</button>
+            <button id="btnShowroomLight" class="btn-secondary">切换光影</button>
+            <button id="btnShowroomChime" class="btn-secondary">叩响瓷磬</button>
+            <button id="btnRecordTour" class="btn-secondary">巡展录像</button>
+            <button id="btnExportMuseumHtml" class="btn-gold">导出独立展馆 (.HTML)</button>
+            <button id="btnExitShowroom" class="btn-primary">返回工坊</button>
+          </div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+      </section>
+
+      <!-- Mobile Bottom Sheet Tab Switcher (hidden on desktop > 900px) -->
+      <nav id="mobileSheetTabs" class="mobile-sheet-tabs" aria-label="手机面板切换">
+        <button class="mob-tab active" data-mob-tab="tools">工坊工具</button>
+        <button class="mob-tab" data-mob-tab="info">诏书与品鉴 <span id="mobInfoDot" class="mob-dot hidden"></span></button>
+        <button class="mob-tab" data-mob-tab="collapse">收起看瓷</button>
+      </nav>
+
+      <!-- Right Curatorial Inspector -->
+      <aside class="panel panel-right" id="rightPanel">
+        <!-- Lost Porcelain Archive / Royal Commission / Daily Decree Card -->
+        <div id="commissionCard" class="commission-card">
+          <div class="commission-header">
+            <span id="commissionTagLabel" class="commission-tag">失传古瓷档案</span>
+            <div class="level-dots" id="levelDots"></div>
+          </div>
+          <h2 id="missionTitle" class="mission-title">第一章 · 雨过天青</h2>
+
+          <div id="archiveClueBox" class="archive-clue-box">
+            <div id="archiveExcerpt" class="archive-excerpt"></div>
+            <div id="archiveRecipe" class="archive-recipe"></div>
+            <div id="archiveSherdNote" class="micro-note"></div>
+          </div>
+
+          <p id="missionDesc" class="mission-desc hidden"></p>
+
+          <div class="target-reqs" id="missionChecklist">
+            <div class="req-item">
+              <span class="req-label">3D 器型契合</span>
+              <span id="reqShapePct" class="mono req-val">0%</span>
+            </div>
+            <div class="progress-track"><div id="reqShapeBar" class="progress-fill"></div></div>
+
+            <div class="req-item" id="reqAttachRow">
+              <span class="req-label">泥坯部件拼接</span>
+              <span id="reqAttachStatus" class="req-val">素器无附</span>
+            </div>
+            <div class="req-item">
+              <span class="req-label">考证底釉</span>
+              <span id="reqGlazeStatus" class="req-val">待施釉</span>
+            </div>
+            <div class="req-item">
+              <span class="req-label">纹饰构图 / 金缮</span>
+              <span id="reqDecorStatus" class="req-val">待校验</span>
+            </div>
+            <div class="req-item">
+              <span class="req-label">烧成曲线</span>
+              <span id="reqFireStatus" class="req-val">未入窑</span>
+            </div>
+          </div>
+
+          <label class="toggle-row" id="toggleGhostRow">
+            <span id="toggleGhostLabel">显示三维残片虚影</span>
+            <input id="toggleGhost" type="checkbox" checked />
+          </label>
+
+          <div id="missionNavRow" class="mission-nav">
+            <button id="btnPrevMission" class="btn-secondary sm">上一章节</button>
+            <button id="btnNextMission" class="btn-secondary sm">下一章节</button>
+          </div>
+        </div>
+
+        <!-- Free Studio Card -->
+        <div id="freeCard" class="commission-card hidden">
+          <div class="commission-header">
+            <span class="commission-tag alt">自由窑坊</span>
+          </div>
+          <h2 class="mission-title">无拘造物 · 执壶传世</h2>
+          <p class="mission-desc">自由捏塑三维异形器物、打造可真实倒水的中空执壶、展开二维画室运笔分水、同坯四窑做烧成对比，并推演八百年传世岁月。</p>
+          <div class="craft-tips">
+            <div class="tip-row"><strong>执壶试水：</strong>拼接「执壶流柄」后可微调流嘴倾角、内径、盖密合度与底足偏心，入中式茶室实时试倒茶汤。</div>
+            <div class="tip-row"><strong>同坯四窑：</strong>在烧成页点击「同坯四窑实验」，对比不同窑温与气氛，导出种子配方 100% 复现窑变。</div>
+            <div class="tip-row"><strong>百年窑记：</strong>开窑后可推演 1–800 年岁月包浆，更能将八百年后的传世古瓷送回《碎玉重生》考古台重拼！</div>
+          </div>
+        </div>
+
+        <!-- Kiln Firing & Appraisal Card -->
+        <div id="appraisalCard" class="appraisal-card hidden">
+          <div class="appraisal-top">
+            <div>
+              <div class="section-title">开窑品鉴</div>
+              <div id="appraisalScore" class="appraisal-score mono">—</div>
+            </div>
+            <div id="appraisalSeal" class="red-seal">待开<br/>窑验</div>
+          </div>
+          <div id="kilnTraitBadge" class="kiln-trait-badge">正烧圆满</div>
+          <div id="origFireNote" class="micro-note" style="text-align:center"></div>
+
+          <div id="kintsugiBanner" class="kintsugi-banner hidden">
+            <div class="kintsugi-title">器身存有裂脉 · 可行四步手工金缮</div>
+            <p class="kintsugi-desc">保留原始烧制历史不作篡改；须完整历经「寻裂→填漆→敷金→打磨」四道工序方可获颁满额金缮评分。</p>
+            <button id="btnOpenKintsugi" class="btn-gold full-btn">进入手工金缮工坊</button>
+          </div>
+
+          <div class="appraisal-breakdown" id="appraisalBreakdown">
+            <div><span>器型</span><strong id="scoreShape" class="mono">—</strong></div>
+            <div><span>胎壁</span><strong id="scoreSmooth" class="mono">—</strong></div>
+            <div><span>釉彩</span><strong id="scoreGlaze" class="mono">—</strong></div>
+            <div title="原窑烧成火候（金缮绝不篡改）"><span>原火</span><strong id="scoreFire" class="mono">—</strong></div>
+            <div id="scoreKintsugiWrap" class="hidden ks-pill-box" title="独立手工金缮工艺评分"><span>金缮</span><strong id="scoreKintsugi" class="mono">—</strong></div>
+            <div id="scoreTeapotWrap" class="hidden ks-pill-box" title="执壶五维器用功能评估"><span>器用</span><strong id="scoreTeapot" class="mono">—</strong></div>
+          </div>
+          <p id="appraisalComment" class="appraisal-comment"></p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Full 3D Collection Shelf & Private Museum Launcher Modal -->
+    <div id="shelfModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="博古架藏馆">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h3>博古架 · 私人三维瓷博馆</h3>
+            <p class="muted-copy">完整存档三维器型、非对称浮雕、执壶参数、笔墨彩釉、手艺金缮、百年窑记包浆与原始品鉴（刷新零漂移）</p>
+          </div>
+          <div class="modal-header-actions">
+            <button id="btnOpenShowroom" class="btn-primary">步入三维瓷博馆</button>
+            <button id="btnCloseShelf" class="icon-btn">关闭</button>
+          </div>
+        </div>
+        <div id="shelfGrid" class="shelf-grid"></div>
+      </div>
+    </div>
+
+    <!-- Kiln Compendium & Craftsman Rank Modal -->
+    <div id="compendiumModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="名窑窑变图鉴">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h3>名窑窑变图鉴 · 匠师历练</h3>
+            <p id="compendiumSummary" class="muted-copy">当前品阶：泥坊学徒 · 匠历 0</p>
+          </div>
+          <button id="btnCloseCompendium" class="icon-btn">关闭</button>
+        </div>
+        <div class="rank-bar-wrap">
+          <div class="slider-row">
+            <span id="rankCurrentText">泥坊学徒</span>
+            <span id="rankNextText" class="mono">0 / 150 匠历</span>
+          </div>
+          <div class="progress-track"><div id="rankProgressFill" class="progress-fill"></div></div>
+        </div>
+        <div id="compendiumGrid" class="compendium-grid"></div>
+      </div>
+    </div>
+
+    <!-- v5.0 1-Minute Quick Onboarding Guide Modal -->
+    <div id="onboardingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="一分钟上手指南">
+      <div class="modal-card onboard-card">
+        <div class="modal-header">
+          <div>
+            <h3>欢迎入坊 · 一分钟玩转《天工瓷坊》全端版</h3>
+            <p class="muted-copy">电脑与手机随时随地畅玩 · 支持双指捏合缩放旋转、离线缓存与添加到主屏幕</p>
+          </div>
+          <button id="btnCloseOnboarding" class="icon-btn">关闭</button>
+        </div>
+        <div class="onboard-grid">
+          <div class="onboard-item">
+            <div class="ob-num">壹 · 塑形拼壶</div>
+            <p>拖动泥坯拉坯成形，切「局部捏塑」停盘捏异形；选「执壶流柄」可自由调节流嘴、壶盖与重心，并切「剖面检视」直视中空流道。</p>
+          </div>
+          <div class="onboard-item">
+            <div class="ob-num">贰 · 笔墨施釉</div>
+            <p>选名窑釉后用毛笔在三维瓷面作画（运笔越快笔锋越细），亦可点「曲面展开画室」在二维展开图上连续绘制青花。</p>
+          </div>
+          <div class="onboard-item">
+            <div class="ob-num">叁 · 窑火实验</div>
+            <p>手控鼓风（空格）与气氛/冷却（A/C）烧成器物，或进「同坯四窑实验」并排对比，保存种子配方 100% 复现窑变。</p>
+          </div>
+          <div class="onboard-item">
+            <div class="ob-num">肆 · 试壶·百年·碎玉 · 手机手势</div>
+            <p>出窑可入「茶室试壶」「百年窑记」「碎玉重生」；手机端单指塑形/绘彩，<strong>双指捏合缩放与旋转视角</strong>，浏览器菜单「添加到主屏幕」可全屏离线玩！</p>
+          </div>
+        </div>
+        <div class="onboard-foot">
+          <label class="toggle-row" style="gap:8px">
+            <input id="chkSkipOnboarding" type="checkbox" checked />
+            <span>下次进入不再自动弹出（可随时点击右上角「?」重看）</span>
+          </label>
+          <button id="btnStartCraft" class="btn-primary">开始制瓷</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15 Core Modules in Strict Dependency Order -->
+  <script src="js/math.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/shaders.js"></script>
+  <script src="js/glazeCanvas.js"></script>
+  <script src="js/kintsugi.js"></script>
+  <script src="js/kilnCurve.js"></script>
+  <script src="js/teapot.js"></script>
+  <script src="js/sherdLab.js"></script>
+  <script src="js/chronicle.js"></script>
+  <script src="js/kilnLab.js"></script>
+  <script src="js/museumExport.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
