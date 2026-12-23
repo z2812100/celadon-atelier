@@ -92,6 +92,7 @@ CA.Engine = (() => {
       this.activePointers = new Map();
       this._pinchDist = 0;
       this._pinchMid = null;
+      this.touchOrbitLock = false;
       this._pointerDownTime = 0;
       this._sculptStartSnapPushed = false;
       this._pausedHidden = false;
@@ -1179,7 +1180,7 @@ CA.Engine = (() => {
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.pointerMoved = false;
 
-        if (e.button === 2) {
+        if (e.button === 2 || (this.touchOrbitLock && this.viewMode === 'workshop' && (this.stage === 'sculpt' || this.stage === 'glaze'))) {
           this.pointerMode = 'orbit';
           c.classList.add('dragging');
           return;

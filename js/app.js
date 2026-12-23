@@ -18,10 +18,10 @@
 
   const STAGES = ['sculpt', 'glaze', 'fire', 'gallery'];
   const STAGE_HINTS = {
-    sculpt:  '拖动泥坯拉坯 · 切「局部捏塑/阳刻浮雕」停盘手捏 · 选「执壶流柄」可调参数并在茶室试倒真茶',
-    glaze:   '选名窑釉并用毛笔在 3D 瓷面绘彩（运笔越快笔锋越细）· 可展开「曲面展开画室」二维连绘',
-    fire:    '点「封窑点火」后按住空格鼓风控温 · A 切气氛 · C 切冷却 · 或进「同坯四窑实验」并排对比',
-    gallery: '360° 展台 · 轻点瓷身叩声 · 可入「茶室试壶」「百年窑记」「手工金缮」或导出米制 .GLB',
+    sculpt:  '拖动泥坯贴合目标金线 · 点「转90°」看背面',
+    glaze:   '先选釉再绘彩（已开 4× 对称）· 可切「青花纹样」一键印纹',
+    fire:    '选好窑温气氛，点「封窑点火」即可出窑',
+    gallery: '360° 展台 · 轻点听声 · 可收藏入瓷博馆、试壶或百年窑记',
   };
 
   const KINTSUGI_GUIDES = {
@@ -50,9 +50,12 @@
   let engine = null;
 
   const savedProfile = CA.Storage.loadProfile();
+  let savedEasyMode = true;
+  try { savedEasyMode = localStorage.getItem('celadon_easy_mode') !== '0'; } catch (_) {}
 
   const state = {
-    mode: 'archive', // 'archive' | 'commission' | 'daily' | 'free'
+    mode: 'commission', // 'commission' | 'free' | 'archive' | 'daily'
+    easyMode: savedEasyMode,
     stage: 'sculpt',
     theme: 'paper',
     archiveIdx: 0,
@@ -76,7 +79,7 @@
     kilnTargetTemp: 1280,
     kilnAtmo: 'reduction',
     kilnCool: 'slow',
-    manualFire: true,
+    manualFire: !savedEasyMode,
     hasFired: false,
     firingResult: null,
     restoredAppraisal: null,
@@ -405,13 +408,65 @@
     if (engine) setTimeout(() => engine.resize(), 40);
   }
 
+  function syncOrbitLockUI() {
+    const locked = !!(engine && engine.touchOrbitLock);
+    const show = (!engine || engine.viewMode === 'workshop') && (state.stage === 'sculpt' || state.stage === 'glaze');
+    const actionLabel = state.stage === 'glaze' ? '🖌 彩绘中' : '🖌 塑形中';
+    const text = locked ? '🖐 旋转中' : actionLabel;
+    if ($('orbitToggleLabel')) $('orbitToggleLabel').textContent = text;
+    if ($('btnOrbitToggle')) {
+      $('btnOrbitToggle').classList.toggle('hidden', !show);
+      $('btnOrbitToggle').classList.toggle('orbit-locked', locked);
+    }
+    if ($('btnRotate90')) $('btnRotate90').classList.toggle('hidden', !show);
+    if ($('btnMobOrbitToggle')) {
+      $('btnMobOrbitToggle').textContent = text;
+      $('btnMobOrbitToggle').classList.toggle('hidden', !show);
+      $('btnMobOrbitToggle').classList.toggle('orbit-locked', locked);
+    }
+    if ($('btnMobRotate90')) $('btnMobRotate90').classList.toggle('hidden', !show);
+  }
+
+  function setEasyMode(on, showMsg = true) {
+    state.easyMode = !!on;
+    vessel.easyMode = state.easyMode;
+    try { localStorage.setItem('celadon_easy_mode', state.easyMode ? '1' : '0'); } catch (_) {}
+    const btn = $('btnEasyMode');
+    if (btn) {
+      btn.classList.toggle('easy-on', state.easyMode);
+      const sp = btn.querySelector('span');
+      if (sp) sp.textContent = state.easyMode ? '轻松 ✓' : '拟真';
+    }
+    if (!engine || !engine.firingActive) {
+      state.manualFire = !state.easyMode;
+      if (engine) engine.manualFire = state.manualFire;
+      if ($('fireModeGroup')) {
+        $('fireModeGroup').querySelectorAll('[data-fire-mode]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.fireMode === (state.manualFire ? 'manual' : 'auto'));
+        });
+      }
+      if ($('autoTempGroup')) $('autoTempGroup').classList.toggle('hidden', state.manualFire);
+      if ($('btnBellows')) $('btnBellows').classList.toggle('hidden', !state.manualFire);
+      if (state.stage === 'fire' && $('soakAccText')) {
+        $('soakAccText').textContent = state.manualFire ? '点火后按空格控火' : '辅助曲线模式';
+      }
+    }
+    syncMobileQuickBar();
+    if (showMsg) {
+      showToast(state.easyMode
+        ? '已开启「轻松匠人」：自动润泥防塌坯、顺滑轮廓、辅助烧窑'
+        : '已切至「拟真物理」：干泥塌坯预警 + 手控烧成曲线', 3200);
+    }
+  }
+
   function syncMobileQuickBar() {
     const inWorkshop = !engine || engine.viewMode === 'workshop';
     const showSculptQuick = inWorkshop && state.stage === 'sculpt';
     const showFireBellows = inWorkshop && state.stage === 'fire' && !!(engine && engine.firingActive) && state.manualFire;
-    if ($('btnMobWater')) $('btnMobWater').classList.toggle('hidden', !showSculptQuick);
+    if ($('btnMobWater')) $('btnMobWater').classList.toggle('hidden', !showSculptQuick || state.easyMode);
     if ($('btnMobUndo')) $('btnMobUndo').classList.toggle('hidden', !showSculptQuick);
     if ($('btnMobBellows')) $('btnMobBellows').classList.toggle('hidden', !showFireBellows);
+    syncOrbitLockUI();
   }
 
   function syncSpecialDrawerToggle(showToggle, startCollapsedOnMobile = false) {
@@ -1112,6 +1167,7 @@
 
     state.stage = stage;
     engine.setStage(stage);
+    engine.touchOrbitLock = false;
     closeKintsugiWorkshop(false);
     closeChronicleDock(false);
     if (stage !== 'glaze') toggleUnwrapStudio(false);
@@ -1446,6 +1502,26 @@
       const fEl = $('reqFireStatus');
       fEl.textContent = state.hasFired ? fr.text : m.fireRule.label;
       fEl.className = 'req-val ' + (state.hasFired ? (fr.passed ? 'pass' : 'fail') : '');
+      if ($('advSculptDetails') && reqAtt !== 'none') $('advSculptDetails').open = true;
+    }
+
+    // Dynamic Next-Step Guidance CTA
+    const nextBtn = $('btnNextStage');
+    if (nextBtn && (!engine || engine.viewMode === 'workshop')) {
+      let ready = false;
+      if (state.stage === 'sculpt') {
+        const match = m ? vessel.computeCommissionMatch(m.preset) : 0;
+        const reqAtt = m ? (m.requiredAttachment || 'none') : 'none';
+        ready = m ? (match >= 72 && vessel.attachment === reqAtt) : (vessel.undoStack.length > 0);
+        nextBtn.textContent = m && match >= 72 ? `器型 ${match}% · 去施釉 ❯` : '前往笔墨施釉';
+      } else if (state.stage === 'glaze') {
+        ready = state.glazeKey !== 'none';
+        nextBtn.textContent = ready ? '已施釉 · 去烧窑 ❯' : '前往烧成实验';
+      } else if (state.stage === 'fire') {
+        ready = !state.hasFired && !(engine && engine.firingActive);
+        nextBtn.textContent = '封窑点火';
+      }
+      nextBtn.classList.toggle('cta-ready', ready);
     }
   }
 
@@ -2729,6 +2805,22 @@
     });
     $('btnMobWater').addEventListener('click', () => $('btnAddWater').click());
     $('btnMobUndo').addEventListener('click', () => $('btnUndoSculpt').click());
+    const toggleOrbitLock = () => {
+      if (!engine) return;
+      engine.touchOrbitLock = !engine.touchOrbitLock;
+      syncOrbitLockUI();
+      showToast(engine.touchOrbitLock ? '已锁定为「仅旋转视角」，单指放心转动查看器身' : '已切回「塑形/彩绘操作」', 1800);
+    };
+    const rotate90 = () => {
+      if (!engine) return;
+      engine.targetYaw += Math.PI * 0.5;
+      engine.haptic(8);
+    };
+    if ($('btnOrbitToggle')) $('btnOrbitToggle').addEventListener('click', toggleOrbitLock);
+    if ($('btnMobOrbitToggle')) $('btnMobOrbitToggle').addEventListener('click', toggleOrbitLock);
+    if ($('btnRotate90')) $('btnRotate90').addEventListener('click', rotate90);
+    if ($('btnMobRotate90')) $('btnMobRotate90').addEventListener('click', rotate90);
+    if ($('btnEasyMode')) $('btnEasyMode').addEventListener('click', () => setEasyMode(!state.easyMode, true));
     const mobBellows = $('btnMobBellows');
     const mobPressB = (e) => { e.preventDefault(); mobBellows.classList.add('pressing'); engine.setBellows(true); engine.haptic(10); };
     const mobRelB = () => { mobBellows.classList.remove('pressing'); engine.setBellows(false); };
@@ -2838,7 +2930,7 @@
       getTeapotEval: () => CA.Teapot.evaluateTeapotEngineering(vessel),
       getAppraisal: () => state.lastAppraisal,
       getGpuStats: () => ({ ...engine.gpuStats }),
-      setStage, setMode, enterTeaRoomUI, enterSherdLabUI, enterKilnLabUI, enterShowroomUI, exitAllSpecialModesUI,
+      setStage, setMode, setEasyMode, enterTeaRoomUI, enterSherdLabUI, enterKilnLabUI, enterShowroomUI, exitAllSpecialModesUI,
       openChronicleDock, applyChronicleUpdate, finishKintsugiAppraisal, evaluateAndRenderAppraisal,
     };
 
@@ -2846,8 +2938,9 @@
     bindUI();
     updateRankHUD();
     setTheme('paper');
+    setEasyMode(state.easyMode, false);
     refreshShelfFromDB();
-    setMode('archive');
+    setMode('commission');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

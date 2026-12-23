@@ -48,11 +48,14 @@
       </nav>
 
       <div class="header-actions">
+        <button id="btnEasyMode" class="icon-btn easy-on" title="轻松匠人：自动润泥防塌坯、辅助跟烧，适合新手轻松上手；点击可切回拟真物理">
+          <span>轻松 ✓</span>
+        </button>
         <div class="mode-switch" role="group" aria-label="模式切换">
-          <button id="btnModeArchive" class="mode-pill active">失传复原</button>
-          <button id="btnModeCommission" class="mode-pill">御窑委托</button>
-          <button id="btnModeDaily" class="mode-pill">每日特旨</button>
+          <button id="btnModeCommission" class="mode-pill active">御窑委托</button>
           <button id="btnModeFree" class="mode-pill">自由窑坊</button>
+          <button id="btnModeArchive" class="mode-pill">失传复原</button>
+          <button id="btnModeDaily" class="mode-pill">每日特旨</button>
         </div>
         <button id="btnOpenSherdLab" class="icon-btn sherd-launch-btn" title="进入《碎玉重生》三维碎片考古复原台">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/><line x1="12" y1="2" x2="9" y2="12"/><line x1="9" y1="12" x2="18" y2="21"/><line x1="9" y1="12" x2="2" y2="8.5"/></svg>
@@ -114,29 +117,34 @@
                 <span class="tool-name">扩腹撇口</span>
                 <span class="tool-desc">外展腹径 · 坯壁渐薄</span>
               </button>
-              <button class="tool-card accent-tool" data-sculpt-tool="local_push">
-                <span class="tool-name">局部捏塑</span>
-                <span class="tool-desc">停盘手捏 · 3D 联动重心</span>
-              </button>
-              <button class="tool-card accent-tool" data-sculpt-tool="relief">
-                <span class="tool-name">阳刻浮雕</span>
-                <span class="tool-desc">器身堆泥 · 立体刻花</span>
-              </button>
             </div>
           </div>
 
-          <!-- Multi-Part Ceramic Attachments -->
-          <div class="panel-section">
-            <div class="section-title">多部件泥坯拼接</div>
-            <div class="preset-chips" id="attachmentChips">
-              <button class="chip active" data-attach="none">素器无附</button>
-              <button class="chip" data-attach="teapot">执壶流柄</button>
-              <button class="chip" data-attach="guan_ears">官窑贯耳</button>
-              <button class="chip" data-attach="beast_ears">古韵双耳</button>
-              <button class="chip" data-attach="tripod">三足立耳</button>
+          <!-- Collapsible Advanced Asymmetric Sculpt & Multi-Part Attachments (reduces first-time overwhelm!) -->
+          <details class="adv-craft-box" id="advSculptDetails">
+            <summary>进阶雕捏与执壶拼接 ▾</summary>
+            <div class="adv-craft-body">
+              <div class="tool-grid" style="margin-bottom:10px">
+                <button class="tool-card accent-tool" data-sculpt-tool="local_push">
+                  <span class="tool-name">局部捏塑</span>
+                  <span class="tool-desc">停盘手捏 · 3D 联动重心</span>
+                </button>
+                <button class="tool-card accent-tool" data-sculpt-tool="relief">
+                  <span class="tool-name">阳刻浮雕</span>
+                  <span class="tool-desc">器身堆泥 · 立体刻花</span>
+                </button>
+              </div>
+              <div class="section-title" style="margin-bottom:6px">多部件泥坯拼接</div>
+              <div class="preset-chips" id="attachmentChips">
+                <button class="chip active" data-attach="none">素器无附</button>
+                <button class="chip" data-attach="teapot">执壶流柄</button>
+                <button class="chip" data-attach="guan_ears">官窑贯耳</button>
+                <button class="chip" data-attach="beast_ears">古韵双耳</button>
+                <button class="chip" data-attach="tripod">三足立耳</button>
+              </div>
+              <div id="attachDesc" class="micro-note" style="margin-top:6px">纯拉坯素器；选「执壶流柄」可自由调节流嘴、盖口、壶柄并在茶室试倒真茶</div>
             </div>
-            <div id="attachDesc" class="micro-note">纯拉坯素器；选「执壶流柄」可自由调节流嘴、盖口、壶柄并在茶室试倒真茶</div>
-          </div>
+          </details>
 
           <!-- v5.0 Parametric Functional Teapot Parts Panel (auto-shown when attachment === 'teapot') -->
           <div class="panel-section hidden" id="partParamsSection">
@@ -349,11 +357,11 @@
             <div class="section-title">窑炉实时操控与私房配方</div>
 
             <div class="seg-row" id="fireModeGroup">
-              <button class="chip active" data-fire-mode="manual">手控烧成曲线</button>
-              <button class="chip" data-fire-mode="auto">新手辅助烧制</button>
+              <button class="chip active" data-fire-mode="auto">新手辅助烧制</button>
+              <button class="chip" data-fire-mode="manual">手控烧成曲线</button>
             </div>
 
-            <div id="autoTempGroup" class="hidden">
+            <div id="autoTempGroup">
               <div class="slider-row" style="margin-top:4px">
                 <label for="kilnTargetTemp">辅助目标窑温</label>
                 <span id="kilnTargetTempVal" class="mono">1280 °C</span>
@@ -590,6 +598,12 @@
             <button id="btnToggleSpecialDrawer" class="hud-pill hud-btn hidden" title="展开或收起浮动操作面板">
               <span id="specialDrawerToggleText">收起面板</span>
             </button>
+            <button id="btnOrbitToggle" class="hud-pill hud-btn" title="切换单指/左键：塑形绘画 ↔ 仅旋转视角（防误触）">
+              <span id="orbitToggleLabel">🖌 塑形中</span>
+            </button>
+            <button id="btnRotate90" class="hud-pill hud-btn" title="将器物平滑旋转 90° 查看侧面与背面">
+              <span>⟲ 转90°</span>
+            </button>
             <button id="btnCutaway" class="hud-pill hud-btn" title="实时三维纵剖面，查看动态坯壁与中空壶嘴流道">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 2"/><path d="M12 4C8 4 6 8 6 12s2 8 6 8"/></svg>
               <span>剖面检视</span>
@@ -621,9 +635,11 @@
           </div>
         </div>
 
-        <!-- Mobile Quick Thumb Controls (Sculpt Water/Undo + Firing Manual Bellows) -->
+        <!-- Mobile Quick Thumb Controls (Orbit/Edit Lock + Rotate 90° + Sculpt Water/Undo + Firing Manual Bellows) -->
         <div id="mobileQuickBar" class="mobile-quick-bar">
-          <button id="btnMobWater" class="hud-pill hud-btn mob-qbtn">蘸水润泥</button>
+          <button id="btnMobOrbitToggle" class="hud-pill hud-btn mob-qbtn">🖌 塑形中</button>
+          <button id="btnMobRotate90" class="hud-pill hud-btn mob-qbtn">⟲ 转90°</button>
+          <button id="btnMobWater" class="hud-pill hud-btn mob-qbtn">蘸水</button>
           <button id="btnMobUndo" class="hud-pill hud-btn mob-qbtn">撤销</button>
           <button id="btnMobBellows" class="btn-bellows mob-bellows-btn hidden">按住鼓风添薪</button>
         </div>

@@ -505,6 +505,7 @@ CA.Geometry = (() => {
       this.stress = 0.0;
       this.wobbleAmp = 0.0;
       this.collapsed = false;
+      this.easyMode = true;
       this.undoStack = [];
       this.targetVolume = 0;
       this.loadPreset('cylinder', false);
@@ -1024,7 +1025,7 @@ CA.Geometry = (() => {
       const inv2 = 1 / (2 * sigma * sigma);
       const oldH = this.height;
 
-      this.moisture = clamp(this.moisture - (tool === 'smooth' ? 0.0025 : 0.0055), 0.05, 1.0);
+      this.moisture = clamp(this.moisture - (tool === 'smooth' ? 0.0025 : 0.0055), this.easyMode ? 0.62 : 0.05, 1.0);
 
       if (tool === 'smooth') {
         const copyR = new Float32Array(this.radii);
@@ -1087,9 +1088,10 @@ CA.Geometry = (() => {
       }
 
       const tmp = new Float32Array(this.radii);
+      const smoothGain = this.easyMode ? 0.24 : 0.12;
       for (let i = 1; i < n - 1; i++) {
         const t = i / (n - 1);
-        const w = Math.exp(-Math.pow(t - vCenter, 2) * inv2) * 0.12;
+        const w = Math.exp(-Math.pow(t - vCenter, 2) * inv2) * smoothGain;
         this.radii[i] = lerp(tmp[i], 0.25 * tmp[i - 1] + 0.5 * tmp[i] + 0.25 * tmp[i + 1], w);
       }
 
@@ -1109,6 +1111,12 @@ CA.Geometry = (() => {
       const slopeRisk = smoothstep(1.9, 3.2, maxSlope);
 
       const addedStress = (thinRisk * 0.055 + dryRisk * 0.038 + speedRisk * 0.052 + slopeRisk * 0.04) * clamp(strength, 0.4, 1.3);
+      if (this.easyMode) {
+        if (addedStress > 0.012) this.stress = clamp(this.stress + addedStress * 0.45, 0, 0.72);
+        else this.stress = Math.max(0, this.stress - 0.012);
+        this.wobbleAmp = smoothstep(0.32, 0.98, this.stress) * 0.022;
+        return { collapsedNow: false };
+      }
       if (addedStress > 0.008) this.stress = clamp(this.stress + addedStress, 0, 1.05);
       else this.stress = Math.max(0, this.stress - 0.006);
 
