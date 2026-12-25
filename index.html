@@ -328,6 +328,7 @@
             <div id="compositionHint" class="micro-note">纹饰构图：尚无彩绘 · 速度越快笔锋越细，叠笔自然分水</div>
 
             <div class="action-row compact">
+              <button id="btnUndoPaint" class="btn-secondary" title="撤销上一笔彩绘 (Ctrl+Z)">撤销一笔</button>
               <button id="btnToggleSpinGlaze" class="btn-secondary">暂停转盘</button>
               <button id="btnClearPaint" class="btn-secondary">洗净彩绘</button>
             </div>
@@ -589,6 +590,8 @@
       <!-- Central 3D Viewport -->
       <section class="stage-viewport" id="viewportWrap">
         <canvas id="glCanvas"></canvas>
+        <!-- v5.7 Real-Time Sculpt Direction & Force Vector Guide Overlay -->
+        <canvas id="sculptGuideCanvas" class="sculpt-guide-canvas"></canvas>
         <!-- v5.0 Real-Time 2.8× Optical Glaze & Kintsugi Loupe -->
         <canvas id="loupeCanvas" class="loupe-canvas hidden" width="168" height="168"></canvas>
 
@@ -652,6 +655,13 @@
             <button class="fps-pad-btn" data-fps-dir="back" aria-label="后退">▼</button>
             <button class="fps-pad-btn" data-fps-dir="right" aria-label="右移">►</button>
           </div>
+        </div>
+
+        <!-- v5.7 360° Thumb Turntable Angle Slider -->
+        <div id="turntableBar" class="turntable-bar">
+          <span class="tt-label">⟲ 转盘</span>
+          <input id="turntableSlider" type="range" min="-180" max="180" step="1" value="0" aria-label="360度转盘视角" />
+          <button id="btnResetTurntable" class="tt-deg mono" title="点击归正正面视角 (0°)">0°</button>
         </div>
 
         <!-- Single-Vessel Bottom HUD -->

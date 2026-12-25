@@ -86,14 +86,14 @@ html, body {
 
 /* Header */
 .topbar {
-  height: 54px; padding: 0 18px;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  height: 54px; padding: 0 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
   z-index: 20; flex-shrink: 0;
 }
 
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 1; }
+.brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
 .brand-text { min-width: 0; overflow: hidden; }
 .brand-seal {
   width: 30px; height: 30px; border-radius: 3px;
@@ -128,7 +128,7 @@ html, body {
 .step-num { font-size: 12px; opacity: 0.78; }
 .step-sep { color: var(--border-strong); font-size: 12px; }
 
-.header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 .mode-switch {
   display: flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
@@ -885,6 +885,31 @@ input[type="range"] { width: 100%; accent-color: var(--celadon); cursor: pointer
 }
 .cta-ready { animation: ctaPulse 1.8s ease-in-out infinite; }
 
+/* v5.7 Sculpt Direction Vector Canvas & 360° Thumb Turntable Slider */
+.sculpt-guide-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 16;
+}
+.turntable-bar {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 58px; z-index: 21;
+  width: min(320px, 54%);
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 11px; border-radius: 999px;
+  background: var(--hud-bg); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+.turntable-bar input[type="range"] { flex: 1; margin: 0; height: 4px; accent-color: var(--celadon); }
+.tt-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.tt-deg {
+  background: transparent; border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); font-size: 11px; padding: 1px 7px; cursor: pointer; min-width: 40px;
+}
+.tt-deg:hover { border-color: var(--celadon); color: var(--celadon); }
+body.showroom-active .turntable-bar,
+body.special-mode-active .turntable-bar,
+body.unwrap-open .turntable-bar { display: none !important; }
+
 /* First-Person Virtual Touch Walk Pad (visible in Showroom FPS mode!) */
 body.mob-drawer-collapsed .special-drawer,
 body.mob-drawer-collapsed .museum-drawer {
@@ -996,13 +1021,18 @@ body.mob-drawer-collapsed .museum-drawer {
   .spec-readout .dot { display: none; }
   .stage-nav-cta button { padding: 6px 10px; font-size: 11.5px; }
 
-  /* Floating Thumb Quick Actions on Mobile Viewport */
+  /* Floating Thumb Quick Actions & 360° Turntable on Mobile Viewport */
+  .turntable-bar {
+    left: 8px; right: 8px; transform: none; width: auto;
+    bottom: 44px; padding: 4px 10px; gap: 7px;
+  }
   .mobile-quick-bar {
-    position: absolute; left: 8px; bottom: 52px; z-index: 22;
+    position: absolute; left: 8px; bottom: 78px; z-index: 22;
     display: flex; align-items: center; gap: 6px; pointer-events: auto;
   }
   body.showroom-active .mobile-quick-bar,
-  body.special-mode-active .mobile-quick-bar { display: none !important; }
+  body.special-mode-active .mobile-quick-bar,
+  body.unwrap-open .mobile-quick-bar { display: none !important; }
   .mob-qbtn { padding: 6px 10px; font-size: 11.5px; font-weight: 600; }
   .mob-bellows-btn { padding: 10px 18px; font-size: 13px; box-shadow: var(--shadow); }
 
@@ -1393,6 +1423,7 @@ body.mob-drawer-collapsed .museum-drawer {
             <div id="compositionHint" class="micro-note">纹饰构图：尚无彩绘 · 速度越快笔锋越细，叠笔自然分水</div>
 
             <div class="action-row compact">
+              <button id="btnUndoPaint" class="btn-secondary" title="撤销上一笔彩绘 (Ctrl+Z)">撤销一笔</button>
               <button id="btnToggleSpinGlaze" class="btn-secondary">暂停转盘</button>
               <button id="btnClearPaint" class="btn-secondary">洗净彩绘</button>
             </div>
@@ -1654,6 +1685,8 @@ body.mob-drawer-collapsed .museum-drawer {
       <!-- Central 3D Viewport -->
       <section class="stage-viewport" id="viewportWrap">
         <canvas id="glCanvas"></canvas>
+        <!-- v5.7 Real-Time Sculpt Direction & Force Vector Guide Overlay -->
+        <canvas id="sculptGuideCanvas" class="sculpt-guide-canvas"></canvas>
         <!-- v5.0 Real-Time 2.8× Optical Glaze & Kintsugi Loupe -->
         <canvas id="loupeCanvas" class="loupe-canvas hidden" width="168" height="168"></canvas>
 
@@ -1717,6 +1750,13 @@ body.mob-drawer-collapsed .museum-drawer {
             <button class="fps-pad-btn" data-fps-dir="back" aria-label="后退">▼</button>
             <button class="fps-pad-btn" data-fps-dir="right" aria-label="右移">►</button>
           </div>
+        </div>
+
+        <!-- v5.7 360° Thumb Turntable Angle Slider -->
+        <div id="turntableBar" class="turntable-bar">
+          <span class="tt-label">⟲ 转盘</span>
+          <input id="turntableSlider" type="range" min="-180" max="180" step="1" value="0" aria-label="360度转盘视角" />
+          <button id="btnResetTurntable" class="tt-deg mono" title="点击归正正面视角 (0°)">0°</button>
         </div>
 
         <!-- Single-Vessel Bottom HUD -->
@@ -5367,6 +5407,7 @@ CA.Glaze = (() => {
       this.gCtx = this.goldCanvas.getContext('2d', { willReadFrequently: true });
 
       this.motifsUsed = new Set();
+      this.undoStack = [];
       this.inkMoisture = 0.58; // 0.2 dry bristle .. 1.0 wet ink-wash bleed
       this.inkDensity = 0.82;  // 0.35 pale wash .. 1.0 deep pigment
       this._strokeSpeedSmooth = 0;
@@ -5374,10 +5415,47 @@ CA.Glaze = (() => {
       this.clear();
     }
 
-    clear() {
+    pushUndo() {
+      const cloneCanvas = (src) => {
+        const c = document.createElement('canvas');
+        c.width = this.w;
+        c.height = this.h;
+        c.getContext('2d').drawImage(src, 0, 0);
+        return c;
+      };
+      this.undoStack.push({
+        paint: cloneCanvas(this.paintCanvas),
+        gold: cloneCanvas(this.goldCanvas),
+        motifs: Array.from(this.motifsUsed),
+      });
+      if (this.undoStack.length > 12) this.undoStack.shift();
+    }
+
+    canUndo() {
+      return this.undoStack.length > 0;
+    }
+
+    undo() {
+      if (!this.undoStack.length) return false;
+      const snap = this.undoStack.pop();
+      this.pCtx.clearRect(0, 0, this.w, this.h);
+      this.pCtx.drawImage(snap.paint, 0, 0);
+      this.gCtx.clearRect(0, 0, this.w, this.h);
+      this.gCtx.drawImage(snap.gold, 0, 0);
+      this.motifsUsed = new Set(snap.motifs);
+      this.dirty = true;
+      return true;
+    }
+
+    clearUndo() {
+      this.undoStack = [];
+    }
+
+    clear(clearHistory = true) {
       this.pCtx.clearRect(0, 0, this.w, this.h);
       this.gCtx.clearRect(0, 0, this.w, this.h);
       this.motifsUsed.clear();
+      if (clearHistory) this.undoStack = [];
       this.dirty = true;
     }
 
@@ -8810,6 +8888,9 @@ CA.Engine = (() => {
       this._pinchDist = 0;
       this._pinchMid = null;
       this.touchOrbitLock = false;
+      this.sculptFeedback = null;
+      this._sculptStartHit = null;
+      this._paintStartSnapPushed = false;
       this._pointerDownTime = 0;
       this._sculptStartSnapPushed = false;
       this._pausedHidden = false;
@@ -9873,12 +9954,18 @@ CA.Engine = (() => {
 
         // Multi-Touch Pinch-to-Zoom & Two-Finger Orbit on Mobile/Tablet!
         if (this.activePointers.size >= 2) {
-          // If a second finger lands quickly after an accidental single-finger sculpt touch, roll back cleanly!
+          // If a second finger lands quickly after an accidental single-finger sculpt/paint touch, roll back cleanly!
           if ((this.pointerMode === 'sculpt' || this.pointerMode === 'asym') && this._sculptStartSnapPushed && (performance.now() - this._pointerDownTime) < 220) {
             this.vessel.undo();
             this.rebuildVesselMesh(true);
             this._sculptStartSnapPushed = false;
+          } else if (this.pointerMode === 'paint' && this._paintStartSnapPushed && (performance.now() - this._pointerDownTime) < 220) {
+            this.painter.undo();
+            this._paintStartSnapPushed = false;
+            if (this.cb.onPaintChanged) this.cb.onPaintChanged();
           }
+          this.sculptFeedback = null;
+          if (this.cb.onSculptGesture) this.cb.onSculptGesture(null);
           const pts = Array.from(this.activePointers.values());
           this._pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           this._pinchMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
@@ -9893,6 +9980,7 @@ CA.Engine = (() => {
 
         this._pointerDownTime = performance.now();
         this._sculptStartSnapPushed = false;
+        this._paintStartSnapPushed = false;
         this.pointerStart = { x: e.clientX, y: e.clientY };
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.pointerMoved = false;
@@ -9948,8 +10036,14 @@ CA.Engine = (() => {
 
           this.pointerMode = 'sculpt';
           this.lastSculptHit = intersectSculptPlane(ray, eye);
+          this._sculptStartHit = this.lastSculptHit ? { radial: this.lastSculptHit.radial, y: this.lastSculptHit.y } : null;
           this.hoverY = hit.point[1];
           c.classList.add('sculpting');
+          this.sculptFeedback = {
+            x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY,
+            dRadialMm: 0, dHeightMm: 0, tool: this.sculptTool, pressure: 0.35,
+          };
+          if (this.cb.onSculptGesture) this.cb.onSculptGesture(this.sculptFeedback);
           if (this.sculptTool !== 'shape') {
             const res = this.vessel.applySculpt(this.sculptTool, hit.v, 0.014, 0, this.sculptBrushSigma, this.sculptStrength * 0.55, this.wheelRpm);
             this.rebuildVesselMesh();
@@ -9960,6 +10054,8 @@ CA.Engine = (() => {
 
         // === WORKSHOP STAGE 2: GLAZE & CALLIGRAPHIC PAINT ===
         if (this.stage === 'glaze' && hit) {
+          this.painter.pushUndo();
+          this._paintStartSnapPushed = true;
           this.pointerMode = 'paint';
           this.lastPaintUV = { u: hit.u, v: hit.v };
           this.paintCursor = [hit.u, hit.v, this.paintMode === 'stamp' ? 0.085 : Math.max(0.018, this.paintSize / 512), 1.0];
@@ -10101,6 +10197,7 @@ CA.Engine = (() => {
           } else {
             this.targetPitch = clamp(this.targetPitch + dy * 0.0065, -0.05, 1.22);
           }
+          if (this.cb.onOrbitChanged) this.cb.onOrbitChanged(this.targetYaw);
           return;
         }
 
@@ -10148,6 +10245,18 @@ CA.Engine = (() => {
             this.rebuildVesselMesh();
             this._spawnClayDroplets(cur.point[1], this.vessel.sampleRadius(vNorm));
             this.lastSculptHit = cur;
+            if (this._sculptStartHit) {
+              this.sculptFeedback = {
+                x: e.clientX, y: e.clientY,
+                startX: this.pointerStart ? this.pointerStart.x : e.clientX,
+                startY: this.pointerStart ? this.pointerStart.y : e.clientY,
+                dRadialMm: (cur.radial - this._sculptStartHit.radial) * 100,
+                dHeightMm: (cur.y - this._sculptStartHit.y) * 100,
+                tool: this.sculptTool,
+                pressure: this.sculptPressure,
+              };
+              if (this.cb.onSculptGesture) this.cb.onSculptGesture(this.sculptFeedback);
+            }
             if (res && res.collapsedNow) {
               this.pointerMode = null;
               CA.Audio.playCollapseThud();
@@ -10237,6 +10346,9 @@ CA.Engine = (() => {
         }
         this.pointerMode = null;
         this.lastSculptHit = null;
+        this._sculptStartHit = null;
+        this.sculptFeedback = null;
+        if (this.cb.onSculptGesture) this.cb.onSculptGesture(null);
         this.asymAnchorUV = null;
         this.lastPaintUV = null;
         this.sculptPressure = 0;
@@ -11731,14 +11843,149 @@ CA.Engine = (() => {
     }
   }
 
+  const BASE_YAW = 0.36;
+
+  function syncTurntableUI(yawRad = null) {
+    const bar = $('turntableBar');
+    if (!bar) return;
+    const show = (!engine || engine.viewMode === 'workshop') && (state.stage === 'sculpt' || state.stage === 'glaze') && !state.unwrapOpen;
+    bar.classList.toggle('hidden', !show);
+    if (!show || !engine) return;
+    const raw = (yawRad !== null ? yawRad : engine.targetYaw) - BASE_YAW;
+    let deg = Math.round((raw * 180) / Math.PI) % 360;
+    if (deg > 180) deg -= 360;
+    if (deg < -180) deg += 360;
+    const sl = $('turntableSlider');
+    if (sl && document.activeElement !== sl) sl.value = String(deg);
+    if ($('btnResetTurntable')) $('btnResetTurntable').textContent = `${deg >= 0 ? '+' : ''}${deg}°`;
+  }
+
+  function renderSculptGuideOverlay(fb = null) {
+    const cv = $('sculptGuideCanvas');
+    const wrap = $('viewportWrap');
+    if (!cv || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const g = cv.getContext('2d');
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    const activeStage = (!engine || engine.viewMode === 'workshop') && state.stage === 'sculpt' && !vessel.collapsed;
+    if (!activeStage) { g.restore(); return; }
+
+    const drawPill = (text, cx, cy, accent = '#4a9286') => {
+      g.font = '600 11.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      const tw = g.measureText(text).width;
+      const pw = tw + 18, ph = 24;
+      const px = Math.max(6, Math.min(w - pw - 6, cx - pw * 0.5));
+      const py = Math.max(6, Math.min(h - ph - 6, cy - ph * 0.5));
+      g.fillStyle = 'rgba(24, 22, 19, 0.80)';
+      g.strokeStyle = accent;
+      g.lineWidth = 1.2;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(px, py, pw, ph, 12);
+      else g.rect(px, py, pw, ph);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#f7f2e8';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(text, px + pw * 0.5, py + ph * 0.5 + 0.5);
+    };
+
+    if (!fb) {
+      // Gentle first-pull directional cues on untouched initial clay cylinder
+      if (vessel.undoStack.length === 0 && !(engine && engine.touchOrbitLock)) {
+        const cx = w * 0.5, cy = h * 0.48;
+        const spread = Math.min(w * 0.28, 118);
+        g.strokeStyle = 'rgba(196, 144, 62, 0.62)';
+        g.lineWidth = 1.5;
+        g.setLineDash([4, 3]);
+        g.beginPath();
+        g.moveTo(cx - spread * 0.55, cy); g.lineTo(cx - spread, cy);
+        g.moveTo(cx + spread * 0.55, cy); g.lineTo(cx + spread, cy);
+        g.moveTo(cx, cy - spread * 0.65); g.lineTo(cx, cy - spread * 0.98);
+        g.stroke();
+        g.setLineDash([]);
+        drawPill('← 外拉扩腹', cx - spread - 12, cy, 'rgba(196, 144, 62, 0.85)');
+        drawPill('内推收口 →', cx + spread + 12, cy, 'rgba(196, 144, 62, 0.85)');
+        drawPill('↑ 上提拔高', cx, cy - spread - 12, 'rgba(74, 146, 134, 0.9)');
+      }
+      g.restore();
+      return;
+    }
+
+    const lx = fb.x - rect.left, ly = fb.y - rect.top;
+    const sx = fb.startX - rect.left, sy = fb.startY - rect.top;
+    const ringR = 18 + fb.pressure * 14;
+    const isExpand = fb.dRadialMm >= 0;
+    const accent = fb.tool === 'smooth' ? '#7ac7b8' : (isExpand ? '#e0a84b' : '#5bb5a2');
+
+    // Outer force pressure arc + touch target ring
+    g.strokeStyle = 'rgba(255,255,255,0.28)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(lx, ly, ringR, 0, Math.PI * 2); g.stroke();
+
+    g.strokeStyle = accent;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(lx, ly, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * Math.min(1, fb.pressure));
+    g.stroke();
+
+    // Vector arrow from drag anchor to current finger
+    const vx = lx - sx, vy = ly - sy, vLen = Math.hypot(vx, vy);
+    if (vLen > 8) {
+      const ux = vx / vLen, uy = vy / vLen;
+      g.strokeStyle = accent;
+      g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(lx, ly); g.stroke();
+      g.fillStyle = accent;
+      g.beginPath();
+      g.moveTo(lx, ly);
+      g.lineTo(lx - ux * 9 - uy * 5, ly - uy * 9 + ux * 5);
+      g.lineTo(lx - ux * 9 + uy * 5, ly - uy * 9 - ux * 5);
+      g.closePath();
+      g.fill();
+    }
+
+    let label = '拖动塑形';
+    if (fb.tool === 'smooth') {
+      label = `✦ 修光定心 · ${Math.round(fb.pressure * 100)}%`;
+    } else if (fb.tool === 'pinch') {
+      label = `→← 细束收口 ${fb.dRadialMm.toFixed(1)}mm`;
+    } else if (fb.tool === 'flare') {
+      label = `↔ 扩腹撇口 +${Math.abs(fb.dRadialMm).toFixed(1)}mm`;
+    } else {
+      const ar = Math.abs(fb.dRadialMm), ah = Math.abs(fb.dHeightMm);
+      if (ar < 0.8 && ah < 0.8) label = '← 外拉扩腹 · 内推收窄 →';
+      else if (ah > ar * 1.25) label = fb.dHeightMm >= 0 ? `↑ 提拉拔高 +${fb.dHeightMm.toFixed(1)}mm` : `↓ 敛口压矮 ${fb.dHeightMm.toFixed(1)}mm`;
+      else label = fb.dRadialMm >= 0 ? `↔ 外拉扩腹 +${fb.dRadialMm.toFixed(1)}mm` : `→← 内推收口 ${fb.dRadialMm.toFixed(1)}mm`;
+    }
+    drawPill(label, lx, ly - ringR - 22, accent);
+    g.restore();
+  }
+
   function syncMobileQuickBar() {
     const inWorkshop = !engine || engine.viewMode === 'workshop';
     const showSculptQuick = inWorkshop && state.stage === 'sculpt';
+    const showUndoQuick = inWorkshop && (state.stage === 'sculpt' || state.stage === 'glaze');
     const showFireBellows = inWorkshop && state.stage === 'fire' && !!(engine && engine.firingActive) && state.manualFire;
     if ($('btnMobWater')) $('btnMobWater').classList.toggle('hidden', !showSculptQuick || state.easyMode);
-    if ($('btnMobUndo')) $('btnMobUndo').classList.toggle('hidden', !showSculptQuick);
+    if ($('btnMobUndo')) {
+      $('btnMobUndo').classList.toggle('hidden', !showUndoQuick);
+      $('btnMobUndo').textContent = state.stage === 'glaze' ? '撤销一笔' : '撤销';
+    }
     if ($('btnMobBellows')) $('btnMobBellows').classList.toggle('hidden', !showFireBellows);
     syncOrbitLockUI();
+    syncTurntableUI();
+    renderSculptGuideOverlay(null);
   }
 
   function syncSpecialDrawerToggle(showToggle, startCollapsedOnMobile = false) {
@@ -11778,6 +12025,8 @@ CA.Engine = (() => {
   function toggleUnwrapStudio(forceState = null) {
     state.unwrapOpen = forceState !== null ? !!forceState : !state.unwrapOpen;
     $('unwrapPanel').classList.toggle('hidden', !state.unwrapOpen);
+    document.body.classList.toggle('unwrap-open', state.unwrapOpen);
+    syncTurntableUI();
     if (state.unwrapOpen) {
       refreshUnwrapCanvas();
       showToast('二维曲面展开画室已开启：在画布上落笔将实时同步至 3D 瓷身', 2600);
@@ -11828,6 +12077,7 @@ CA.Engine = (() => {
     uc.addEventListener('pointerdown', (e) => {
       CA.Audio.ensure();
       uc.setPointerCapture(e.pointerId);
+      painter.pushUndo();
       drawing = true;
       const uv = clientToUV(e);
       lastUV = uv;
@@ -13671,10 +13921,29 @@ CA.Engine = (() => {
         $('collapseOverlay').classList.add('hidden');
         invalidateFiring();
         engine.rebuildVesselMesh();
+        renderSculptGuideOverlay(null);
         showToast('已撤销上一步塑形');
       } else {
         showToast('已无更早的塑形记录');
       }
+    };
+
+    const doPaintUndo = () => {
+      if (painter.undo()) {
+        state.telemetry = painter.computeTelemetry();
+        invalidateFiring();
+        if (state.unwrapOpen) refreshUnwrapCanvas();
+        refreshAutoName();
+        updateTelemetry();
+        showToast('已撤销上一笔彩绘');
+      } else {
+        showToast('已无更早的彩绘笔触');
+      }
+    };
+
+    const doStageUndo = () => {
+      if (state.stage === 'glaze') doPaintUndo();
+      else doUndo();
     };
 
     const doResetClay = () => {
@@ -13742,14 +14011,18 @@ CA.Engine = (() => {
       engine.glazeSpinning = !engine.glazeSpinning;
       $('btnToggleSpinGlaze').textContent = engine.glazeSpinning ? '暂停转盘' : '恢复旋转';
     });
+    if ($('btnUndoPaint')) $('btnUndoPaint').addEventListener('click', doPaintUndo);
     $('btnClearPaint').addEventListener('click', () => {
-      painter.clear();
+      if (painter.canUndo() || state.telemetry.paintCov > 0 || state.telemetry.goldCov > 0 || painter.motifsUsed.size > 0) {
+        painter.pushUndo();
+      }
+      painter.clear(false);
       state.telemetry = painter.computeTelemetry();
       invalidateFiring();
       if (state.unwrapOpen) refreshUnwrapCanvas();
       refreshAutoName();
       updateTelemetry();
-      showToast('已洗净全部彩绘');
+      showToast('已洗净全部彩绘（可点「撤销一笔」恢复）');
     });
 
     // Stage 3: Technical Firing Curve & Recipe Import
@@ -14076,18 +14349,37 @@ CA.Engine = (() => {
       if ($('specialDrawerToggleText')) $('specialDrawerToggleText').textContent = isCollapsed ? '展开面板' : '收起面板';
     });
     $('btnMobWater').addEventListener('click', () => $('btnAddWater').click());
-    $('btnMobUndo').addEventListener('click', () => $('btnUndoSculpt').click());
+    $('btnMobUndo').addEventListener('click', doStageUndo);
     const toggleOrbitLock = () => {
       if (!engine) return;
       engine.touchOrbitLock = !engine.touchOrbitLock;
       syncOrbitLockUI();
+      renderSculptGuideOverlay(null);
       showToast(engine.touchOrbitLock ? '已锁定为「仅旋转视角」，单指放心转动查看器身' : '已切回「塑形/彩绘操作」', 1800);
     };
     const rotate90 = () => {
       if (!engine) return;
       engine.targetYaw += Math.PI * 0.5;
+      syncTurntableUI(engine.targetYaw);
       engine.haptic(8);
     };
+    if ($('turntableSlider')) {
+      $('turntableSlider').addEventListener('input', (e) => {
+        if (!engine) return;
+        const deg = parseFloat(e.target.value) || 0;
+        engine.targetYaw = BASE_YAW + (deg * Math.PI) / 180;
+        if ($('btnResetTurntable')) $('btnResetTurntable').textContent = `${deg >= 0 ? '+' : ''}${Math.round(deg)}°`;
+      });
+    }
+    if ($('btnResetTurntable')) {
+      $('btnResetTurntable').addEventListener('click', () => {
+        if (!engine) return;
+        engine.targetYaw = BASE_YAW;
+        syncTurntableUI(BASE_YAW);
+        engine.haptic(6);
+      });
+    }
+    window.addEventListener('resize', () => renderSculptGuideOverlay(null));
     if ($('btnOrbitToggle')) $('btnOrbitToggle').addEventListener('click', toggleOrbitLock);
     if ($('btnMobOrbitToggle')) $('btnMobOrbitToggle').addEventListener('click', toggleOrbitLock);
     if ($('btnRotate90')) $('btnRotate90').addEventListener('click', rotate90);
@@ -14128,8 +14420,8 @@ CA.Engine = (() => {
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && state.stage === 'sculpt' && engine.viewMode === 'workshop') {
-        e.preventDefault(); doUndo();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && (state.stage === 'sculpt' || state.stage === 'glaze') && engine.viewMode === 'workshop') {
+        e.preventDefault(); doStageUndo();
       } else if (e.code === 'Space' && state.stage === 'sculpt' && engine.viewMode === 'workshop') {
         e.preventDefault(); $('btnAddWater').click();
       } else if (e.code === 'Space' && state.stage === 'fire' && engine.firingActive && state.manualFire) {
@@ -14153,6 +14445,8 @@ CA.Engine = (() => {
           if (state.hasFired) invalidateFiring();
           updateTelemetry();
         },
+        onSculptGesture: (fb) => renderSculptGuideOverlay(fb),
+        onOrbitChanged: (yaw) => syncTurntableUI(yaw),
         onPaintChanged: () => {
           if (state.hasFired) invalidateFiring();
           if (state.unwrapOpen) refreshUnwrapCanvas();

@@ -1,5 +1,5 @@
-// Service Worker v5.6 — Offline-First PWA Cache for 《天工瓷坊 · Celadon Atelier》
-const CACHE_NAME = 'celadon-atelier-v5-6';
+// Service Worker v5.7 — Offline-First PWA Cache for 《天工瓷坊 · Celadon Atelier》
+const CACHE_NAME = 'celadon-atelier-v5-7';
 const ASSETS = [
   './',
   './index.html',

@@ -93,6 +93,9 @@ CA.Engine = (() => {
       this._pinchDist = 0;
       this._pinchMid = null;
       this.touchOrbitLock = false;
+      this.sculptFeedback = null;
+      this._sculptStartHit = null;
+      this._paintStartSnapPushed = false;
       this._pointerDownTime = 0;
       this._sculptStartSnapPushed = false;
       this._pausedHidden = false;
@@ -1156,12 +1159,18 @@ CA.Engine = (() => {
 
         // Multi-Touch Pinch-to-Zoom & Two-Finger Orbit on Mobile/Tablet!
         if (this.activePointers.size >= 2) {
-          // If a second finger lands quickly after an accidental single-finger sculpt touch, roll back cleanly!
+          // If a second finger lands quickly after an accidental single-finger sculpt/paint touch, roll back cleanly!
           if ((this.pointerMode === 'sculpt' || this.pointerMode === 'asym') && this._sculptStartSnapPushed && (performance.now() - this._pointerDownTime) < 220) {
             this.vessel.undo();
             this.rebuildVesselMesh(true);
             this._sculptStartSnapPushed = false;
+          } else if (this.pointerMode === 'paint' && this._paintStartSnapPushed && (performance.now() - this._pointerDownTime) < 220) {
+            this.painter.undo();
+            this._paintStartSnapPushed = false;
+            if (this.cb.onPaintChanged) this.cb.onPaintChanged();
           }
+          this.sculptFeedback = null;
+          if (this.cb.onSculptGesture) this.cb.onSculptGesture(null);
           const pts = Array.from(this.activePointers.values());
           this._pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           this._pinchMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
@@ -1176,6 +1185,7 @@ CA.Engine = (() => {
 
         this._pointerDownTime = performance.now();
         this._sculptStartSnapPushed = false;
+        this._paintStartSnapPushed = false;
         this.pointerStart = { x: e.clientX, y: e.clientY };
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.pointerMoved = false;
@@ -1231,8 +1241,14 @@ CA.Engine = (() => {
 
           this.pointerMode = 'sculpt';
           this.lastSculptHit = intersectSculptPlane(ray, eye);
+          this._sculptStartHit = this.lastSculptHit ? { radial: this.lastSculptHit.radial, y: this.lastSculptHit.y } : null;
           this.hoverY = hit.point[1];
           c.classList.add('sculpting');
+          this.sculptFeedback = {
+            x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY,
+            dRadialMm: 0, dHeightMm: 0, tool: this.sculptTool, pressure: 0.35,
+          };
+          if (this.cb.onSculptGesture) this.cb.onSculptGesture(this.sculptFeedback);
           if (this.sculptTool !== 'shape') {
             const res = this.vessel.applySculpt(this.sculptTool, hit.v, 0.014, 0, this.sculptBrushSigma, this.sculptStrength * 0.55, this.wheelRpm);
             this.rebuildVesselMesh();
@@ -1243,6 +1259,8 @@ CA.Engine = (() => {
 
         // === WORKSHOP STAGE 2: GLAZE & CALLIGRAPHIC PAINT ===
         if (this.stage === 'glaze' && hit) {
+          this.painter.pushUndo();
+          this._paintStartSnapPushed = true;
           this.pointerMode = 'paint';
           this.lastPaintUV = { u: hit.u, v: hit.v };
           this.paintCursor = [hit.u, hit.v, this.paintMode === 'stamp' ? 0.085 : Math.max(0.018, this.paintSize / 512), 1.0];
@@ -1384,6 +1402,7 @@ CA.Engine = (() => {
           } else {
             this.targetPitch = clamp(this.targetPitch + dy * 0.0065, -0.05, 1.22);
           }
+          if (this.cb.onOrbitChanged) this.cb.onOrbitChanged(this.targetYaw);
           return;
         }
 
@@ -1431,6 +1450,18 @@ CA.Engine = (() => {
             this.rebuildVesselMesh();
             this._spawnClayDroplets(cur.point[1], this.vessel.sampleRadius(vNorm));
             this.lastSculptHit = cur;
+            if (this._sculptStartHit) {
+              this.sculptFeedback = {
+                x: e.clientX, y: e.clientY,
+                startX: this.pointerStart ? this.pointerStart.x : e.clientX,
+                startY: this.pointerStart ? this.pointerStart.y : e.clientY,
+                dRadialMm: (cur.radial - this._sculptStartHit.radial) * 100,
+                dHeightMm: (cur.y - this._sculptStartHit.y) * 100,
+                tool: this.sculptTool,
+                pressure: this.sculptPressure,
+              };
+              if (this.cb.onSculptGesture) this.cb.onSculptGesture(this.sculptFeedback);
+            }
             if (res && res.collapsedNow) {
               this.pointerMode = null;
               CA.Audio.playCollapseThud();
@@ -1520,6 +1551,9 @@ CA.Engine = (() => {
         }
         this.pointerMode = null;
         this.lastSculptHit = null;
+        this._sculptStartHit = null;
+        this.sculptFeedback = null;
+        if (this.cb.onSculptGesture) this.cb.onSculptGesture(null);
         this.asymAnchorUV = null;
         this.lastPaintUV = null;
         this.sculptPressure = 0;

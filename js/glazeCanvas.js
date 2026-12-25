@@ -50,6 +50,7 @@ CA.Glaze = (() => {
       this.gCtx = this.goldCanvas.getContext('2d', { willReadFrequently: true });
 
       this.motifsUsed = new Set();
+      this.undoStack = [];
       this.inkMoisture = 0.58; // 0.2 dry bristle .. 1.0 wet ink-wash bleed
       this.inkDensity = 0.82;  // 0.35 pale wash .. 1.0 deep pigment
       this._strokeSpeedSmooth = 0;
@@ -57,10 +58,47 @@ CA.Glaze = (() => {
       this.clear();
     }
 
-    clear() {
+    pushUndo() {
+      const cloneCanvas = (src) => {
+        const c = document.createElement('canvas');
+        c.width = this.w;
+        c.height = this.h;
+        c.getContext('2d').drawImage(src, 0, 0);
+        return c;
+      };
+      this.undoStack.push({
+        paint: cloneCanvas(this.paintCanvas),
+        gold: cloneCanvas(this.goldCanvas),
+        motifs: Array.from(this.motifsUsed),
+      });
+      if (this.undoStack.length > 12) this.undoStack.shift();
+    }
+
+    canUndo() {
+      return this.undoStack.length > 0;
+    }
+
+    undo() {
+      if (!this.undoStack.length) return false;
+      const snap = this.undoStack.pop();
+      this.pCtx.clearRect(0, 0, this.w, this.h);
+      this.pCtx.drawImage(snap.paint, 0, 0);
+      this.gCtx.clearRect(0, 0, this.w, this.h);
+      this.gCtx.drawImage(snap.gold, 0, 0);
+      this.motifsUsed = new Set(snap.motifs);
+      this.dirty = true;
+      return true;
+    }
+
+    clearUndo() {
+      this.undoStack = [];
+    }
+
+    clear(clearHistory = true) {
       this.pCtx.clearRect(0, 0, this.w, this.h);
       this.gCtx.clearRect(0, 0, this.w, this.h);
       this.motifsUsed.clear();
+      if (clearHistory) this.undoStack = [];
       this.dirty = true;
     }
 

@@ -459,14 +459,149 @@
     }
   }
 
+  const BASE_YAW = 0.36;
+
+  function syncTurntableUI(yawRad = null) {
+    const bar = $('turntableBar');
+    if (!bar) return;
+    const show = (!engine || engine.viewMode === 'workshop') && (state.stage === 'sculpt' || state.stage === 'glaze') && !state.unwrapOpen;
+    bar.classList.toggle('hidden', !show);
+    if (!show || !engine) return;
+    const raw = (yawRad !== null ? yawRad : engine.targetYaw) - BASE_YAW;
+    let deg = Math.round((raw * 180) / Math.PI) % 360;
+    if (deg > 180) deg -= 360;
+    if (deg < -180) deg += 360;
+    const sl = $('turntableSlider');
+    if (sl && document.activeElement !== sl) sl.value = String(deg);
+    if ($('btnResetTurntable')) $('btnResetTurntable').textContent = `${deg >= 0 ? '+' : ''}${deg}°`;
+  }
+
+  function renderSculptGuideOverlay(fb = null) {
+    const cv = $('sculptGuideCanvas');
+    const wrap = $('viewportWrap');
+    if (!cv || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const g = cv.getContext('2d');
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    const activeStage = (!engine || engine.viewMode === 'workshop') && state.stage === 'sculpt' && !vessel.collapsed;
+    if (!activeStage) { g.restore(); return; }
+
+    const drawPill = (text, cx, cy, accent = '#4a9286') => {
+      g.font = '600 11.5px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+      const tw = g.measureText(text).width;
+      const pw = tw + 18, ph = 24;
+      const px = Math.max(6, Math.min(w - pw - 6, cx - pw * 0.5));
+      const py = Math.max(6, Math.min(h - ph - 6, cy - ph * 0.5));
+      g.fillStyle = 'rgba(24, 22, 19, 0.80)';
+      g.strokeStyle = accent;
+      g.lineWidth = 1.2;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(px, py, pw, ph, 12);
+      else g.rect(px, py, pw, ph);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#f7f2e8';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(text, px + pw * 0.5, py + ph * 0.5 + 0.5);
+    };
+
+    if (!fb) {
+      // Gentle first-pull directional cues on untouched initial clay cylinder
+      if (vessel.undoStack.length === 0 && !(engine && engine.touchOrbitLock)) {
+        const cx = w * 0.5, cy = h * 0.48;
+        const spread = Math.min(w * 0.28, 118);
+        g.strokeStyle = 'rgba(196, 144, 62, 0.62)';
+        g.lineWidth = 1.5;
+        g.setLineDash([4, 3]);
+        g.beginPath();
+        g.moveTo(cx - spread * 0.55, cy); g.lineTo(cx - spread, cy);
+        g.moveTo(cx + spread * 0.55, cy); g.lineTo(cx + spread, cy);
+        g.moveTo(cx, cy - spread * 0.65); g.lineTo(cx, cy - spread * 0.98);
+        g.stroke();
+        g.setLineDash([]);
+        drawPill('← 外拉扩腹', cx - spread - 12, cy, 'rgba(196, 144, 62, 0.85)');
+        drawPill('内推收口 →', cx + spread + 12, cy, 'rgba(196, 144, 62, 0.85)');
+        drawPill('↑ 上提拔高', cx, cy - spread - 12, 'rgba(74, 146, 134, 0.9)');
+      }
+      g.restore();
+      return;
+    }
+
+    const lx = fb.x - rect.left, ly = fb.y - rect.top;
+    const sx = fb.startX - rect.left, sy = fb.startY - rect.top;
+    const ringR = 18 + fb.pressure * 14;
+    const isExpand = fb.dRadialMm >= 0;
+    const accent = fb.tool === 'smooth' ? '#7ac7b8' : (isExpand ? '#e0a84b' : '#5bb5a2');
+
+    // Outer force pressure arc + touch target ring
+    g.strokeStyle = 'rgba(255,255,255,0.28)';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(lx, ly, ringR, 0, Math.PI * 2); g.stroke();
+
+    g.strokeStyle = accent;
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(lx, ly, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * Math.min(1, fb.pressure));
+    g.stroke();
+
+    // Vector arrow from drag anchor to current finger
+    const vx = lx - sx, vy = ly - sy, vLen = Math.hypot(vx, vy);
+    if (vLen > 8) {
+      const ux = vx / vLen, uy = vy / vLen;
+      g.strokeStyle = accent;
+      g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(lx, ly); g.stroke();
+      g.fillStyle = accent;
+      g.beginPath();
+      g.moveTo(lx, ly);
+      g.lineTo(lx - ux * 9 - uy * 5, ly - uy * 9 + ux * 5);
+      g.lineTo(lx - ux * 9 + uy * 5, ly - uy * 9 - ux * 5);
+      g.closePath();
+      g.fill();
+    }
+
+    let label = '拖动塑形';
+    if (fb.tool === 'smooth') {
+      label = `✦ 修光定心 · ${Math.round(fb.pressure * 100)}%`;
+    } else if (fb.tool === 'pinch') {
+      label = `→← 细束收口 ${fb.dRadialMm.toFixed(1)}mm`;
+    } else if (fb.tool === 'flare') {
+      label = `↔ 扩腹撇口 +${Math.abs(fb.dRadialMm).toFixed(1)}mm`;
+    } else {
+      const ar = Math.abs(fb.dRadialMm), ah = Math.abs(fb.dHeightMm);
+      if (ar < 0.8 && ah < 0.8) label = '← 外拉扩腹 · 内推收窄 →';
+      else if (ah > ar * 1.25) label = fb.dHeightMm >= 0 ? `↑ 提拉拔高 +${fb.dHeightMm.toFixed(1)}mm` : `↓ 敛口压矮 ${fb.dHeightMm.toFixed(1)}mm`;
+      else label = fb.dRadialMm >= 0 ? `↔ 外拉扩腹 +${fb.dRadialMm.toFixed(1)}mm` : `→← 内推收口 ${fb.dRadialMm.toFixed(1)}mm`;
+    }
+    drawPill(label, lx, ly - ringR - 22, accent);
+    g.restore();
+  }
+
   function syncMobileQuickBar() {
     const inWorkshop = !engine || engine.viewMode === 'workshop';
     const showSculptQuick = inWorkshop && state.stage === 'sculpt';
+    const showUndoQuick = inWorkshop && (state.stage === 'sculpt' || state.stage === 'glaze');
     const showFireBellows = inWorkshop && state.stage === 'fire' && !!(engine && engine.firingActive) && state.manualFire;
     if ($('btnMobWater')) $('btnMobWater').classList.toggle('hidden', !showSculptQuick || state.easyMode);
-    if ($('btnMobUndo')) $('btnMobUndo').classList.toggle('hidden', !showSculptQuick);
+    if ($('btnMobUndo')) {
+      $('btnMobUndo').classList.toggle('hidden', !showUndoQuick);
+      $('btnMobUndo').textContent = state.stage === 'glaze' ? '撤销一笔' : '撤销';
+    }
     if ($('btnMobBellows')) $('btnMobBellows').classList.toggle('hidden', !showFireBellows);
     syncOrbitLockUI();
+    syncTurntableUI();
+    renderSculptGuideOverlay(null);
   }
 
   function syncSpecialDrawerToggle(showToggle, startCollapsedOnMobile = false) {
@@ -506,6 +641,8 @@
   function toggleUnwrapStudio(forceState = null) {
     state.unwrapOpen = forceState !== null ? !!forceState : !state.unwrapOpen;
     $('unwrapPanel').classList.toggle('hidden', !state.unwrapOpen);
+    document.body.classList.toggle('unwrap-open', state.unwrapOpen);
+    syncTurntableUI();
     if (state.unwrapOpen) {
       refreshUnwrapCanvas();
       showToast('二维曲面展开画室已开启：在画布上落笔将实时同步至 3D 瓷身', 2600);
@@ -556,6 +693,7 @@
     uc.addEventListener('pointerdown', (e) => {
       CA.Audio.ensure();
       uc.setPointerCapture(e.pointerId);
+      painter.pushUndo();
       drawing = true;
       const uv = clientToUV(e);
       lastUV = uv;
@@ -2399,10 +2537,29 @@
         $('collapseOverlay').classList.add('hidden');
         invalidateFiring();
         engine.rebuildVesselMesh();
+        renderSculptGuideOverlay(null);
         showToast('已撤销上一步塑形');
       } else {
         showToast('已无更早的塑形记录');
       }
+    };
+
+    const doPaintUndo = () => {
+      if (painter.undo()) {
+        state.telemetry = painter.computeTelemetry();
+        invalidateFiring();
+        if (state.unwrapOpen) refreshUnwrapCanvas();
+        refreshAutoName();
+        updateTelemetry();
+        showToast('已撤销上一笔彩绘');
+      } else {
+        showToast('已无更早的彩绘笔触');
+      }
+    };
+
+    const doStageUndo = () => {
+      if (state.stage === 'glaze') doPaintUndo();
+      else doUndo();
     };
 
     const doResetClay = () => {
@@ -2470,14 +2627,18 @@
       engine.glazeSpinning = !engine.glazeSpinning;
       $('btnToggleSpinGlaze').textContent = engine.glazeSpinning ? '暂停转盘' : '恢复旋转';
     });
+    if ($('btnUndoPaint')) $('btnUndoPaint').addEventListener('click', doPaintUndo);
     $('btnClearPaint').addEventListener('click', () => {
-      painter.clear();
+      if (painter.canUndo() || state.telemetry.paintCov > 0 || state.telemetry.goldCov > 0 || painter.motifsUsed.size > 0) {
+        painter.pushUndo();
+      }
+      painter.clear(false);
       state.telemetry = painter.computeTelemetry();
       invalidateFiring();
       if (state.unwrapOpen) refreshUnwrapCanvas();
       refreshAutoName();
       updateTelemetry();
-      showToast('已洗净全部彩绘');
+      showToast('已洗净全部彩绘（可点「撤销一笔」恢复）');
     });
 
     // Stage 3: Technical Firing Curve & Recipe Import
@@ -2804,18 +2965,37 @@
       if ($('specialDrawerToggleText')) $('specialDrawerToggleText').textContent = isCollapsed ? '展开面板' : '收起面板';
     });
     $('btnMobWater').addEventListener('click', () => $('btnAddWater').click());
-    $('btnMobUndo').addEventListener('click', () => $('btnUndoSculpt').click());
+    $('btnMobUndo').addEventListener('click', doStageUndo);
     const toggleOrbitLock = () => {
       if (!engine) return;
       engine.touchOrbitLock = !engine.touchOrbitLock;
       syncOrbitLockUI();
+      renderSculptGuideOverlay(null);
       showToast(engine.touchOrbitLock ? '已锁定为「仅旋转视角」，单指放心转动查看器身' : '已切回「塑形/彩绘操作」', 1800);
     };
     const rotate90 = () => {
       if (!engine) return;
       engine.targetYaw += Math.PI * 0.5;
+      syncTurntableUI(engine.targetYaw);
       engine.haptic(8);
     };
+    if ($('turntableSlider')) {
+      $('turntableSlider').addEventListener('input', (e) => {
+        if (!engine) return;
+        const deg = parseFloat(e.target.value) || 0;
+        engine.targetYaw = BASE_YAW + (deg * Math.PI) / 180;
+        if ($('btnResetTurntable')) $('btnResetTurntable').textContent = `${deg >= 0 ? '+' : ''}${Math.round(deg)}°`;
+      });
+    }
+    if ($('btnResetTurntable')) {
+      $('btnResetTurntable').addEventListener('click', () => {
+        if (!engine) return;
+        engine.targetYaw = BASE_YAW;
+        syncTurntableUI(BASE_YAW);
+        engine.haptic(6);
+      });
+    }
+    window.addEventListener('resize', () => renderSculptGuideOverlay(null));
     if ($('btnOrbitToggle')) $('btnOrbitToggle').addEventListener('click', toggleOrbitLock);
     if ($('btnMobOrbitToggle')) $('btnMobOrbitToggle').addEventListener('click', toggleOrbitLock);
     if ($('btnRotate90')) $('btnRotate90').addEventListener('click', rotate90);
@@ -2856,8 +3036,8 @@
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && state.stage === 'sculpt' && engine.viewMode === 'workshop') {
-        e.preventDefault(); doUndo();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && (state.stage === 'sculpt' || state.stage === 'glaze') && engine.viewMode === 'workshop') {
+        e.preventDefault(); doStageUndo();
       } else if (e.code === 'Space' && state.stage === 'sculpt' && engine.viewMode === 'workshop') {
         e.preventDefault(); $('btnAddWater').click();
       } else if (e.code === 'Space' && state.stage === 'fire' && engine.firingActive && state.manualFire) {
@@ -2881,6 +3061,8 @@
           if (state.hasFired) invalidateFiring();
           updateTelemetry();
         },
+        onSculptGesture: (fb) => renderSculptGuideOverlay(fb),
+        onOrbitChanged: (yaw) => syncTurntableUI(yaw),
         onPaintChanged: () => {
           if (state.hasFired) invalidateFiring();
           if (state.unwrapOpen) refreshUnwrapCanvas();
