@@ -142,6 +142,20 @@ CA.Geometry = (() => {
       decorRule: { type: 'cobalt', minCov: 0.045, label: '青花对称纹饰' },
       fireRule: { minTemp: 1250, maxTemp: 1310, atmo: 'reduction', cool: 'slow', label: '还原焰 1260–1300°C · 缓冷养釉' },
     },
+    {
+      id: 'ge_guan', title: '陆 · 哥窑金丝铁线贯耳瓶',
+      desc: '须手拉丰肩梅瓶，拼接「官窑贯耳」，施「哥窑米黄釉」并急冷催发金丝铁线双色冰裂纹。',
+      preset: 'meiping', requiredGlaze: 'ge', requiredGlazeName: '哥窑米黄', requiredAttachment: 'guan_ears',
+      decorRule: { type: 'any_or_plain', minCov: 0.0, label: '素肌观片（无需彩绘）' },
+      fireRule: { minTemp: 1245, maxTemp: 1305, atmo: 'any', cool: 'quench', label: '1250–1300°C · 急冷金丝铁线' },
+    },
+    {
+      id: 'tenmoku_bowl', title: '柒 · 曜变天目建盏',
+      desc: '须手拉束口深腹茶盏，施「曜变天目黑釉」，以高温强还原焰烧出星斑虹彩，缓冷养釉。',
+      preset: 'teabowl', requiredGlaze: 'tenmoku', requiredGlazeName: '曜变天目', requiredAttachment: 'none',
+      decorRule: { type: 'any_or_plain', minCov: 0.0, label: '曜变星斑（免绘）' },
+      fireRule: { minTemp: 1275, maxTemp: 1335, atmo: 'reduction', cool: 'slow', label: '高温还原焰 ≥1280°C · 缓冷养斑' },
+    },
   ];
 
   // === v4.0 Signature Original Campaign: 5-Chapter Lost Porcelain Archaeological Archives ===
@@ -506,6 +520,8 @@ CA.Geometry = (() => {
       this.wobbleAmp = 0.0;
       this.collapsed = false;
       this.easyMode = true;
+      this.magneticSnap = true;
+      this.snapPresetKey = null;
       this.undoStack = [];
       this.targetVolume = 0;
       this.loadPreset('cylinder', false);
@@ -1089,10 +1105,24 @@ CA.Geometry = (() => {
 
       const tmp = new Float32Array(this.radii);
       const smoothGain = this.easyMode ? 0.24 : 0.12;
+      const snapDef = (this.magneticSnap && this.snapPresetKey && PRESETS[this.snapPresetKey]) ? PRESETS[this.snapPresetKey] : null;
       for (let i = 1; i < n - 1; i++) {
         const t = i / (n - 1);
-        const w = Math.exp(-Math.pow(t - vCenter, 2) * inv2) * smoothGain;
-        this.radii[i] = lerp(tmp[i], 0.25 * tmp[i - 1] + 0.5 * tmp[i] + 0.25 * tmp[i + 1], w);
+        const brushW = Math.exp(-Math.pow(t - vCenter, 2) * inv2);
+        const w = brushW * smoothGain;
+        let rVal = lerp(tmp[i], 0.25 * tmp[i - 1] + 0.5 * tmp[i] + 0.25 * tmp[i + 1], w);
+        if (snapDef && brushW > 0.16) {
+          const targetR = snapDef.fn(t);
+          const diff = Math.abs(rVal - targetR);
+          if (diff < 0.095) {
+            const pull = (1 - diff / 0.095) * 0.22 * brushW;
+            rVal = lerp(rVal, targetR, pull);
+          }
+        }
+        this.radii[i] = rVal;
+      }
+      if (snapDef && Math.abs(this.height - snapDef.height) < 0.18) {
+        this.height = lerp(this.height, snapDef.height, 0.14);
       }
 
       this._enforceVolumeConservation();

@@ -473,8 +473,8 @@ void main() {
     }
   }
 
-  float innerAO = mix(1.0, 0.34 + 0.66 * pow(1.0 - vSurf.y, 1.25), vSurf.x);
-  float footAO = mix(0.84, 1.0, smoothstep(0.0, 0.18, vLocalPos.y));
+  float innerAO = mix(1.0, 0.42 + 0.58 * pow(1.0 - vSurf.y, 1.20), vSurf.x);
+  float footAO = mix(0.89, 1.0, smoothstep(0.0, 0.16, vLocalPos.y));
   float ao = innerAO * footAO;
 
   vec3 lights[3]; vec3 lcols[3];
@@ -510,10 +510,14 @@ void main() {
              + evalMuseumSoftbox(R, roughness, uLightPreset) * F * mix(0.28, 1.12, metallic) * (0.5 + 0.5 * ao);
 
   if (coat > 0.02) {
-    color += evalMuseumSoftbox(R, 0.08, uLightPreset) * (0.035 + 0.965 * pow(1.0 - NoV, 4.5)) * coat * 0.60 * (0.5 + 0.5 * ao);
+    color += evalMuseumSoftbox(R, 0.068, uLightPreset) * (0.04 + 0.96 * pow(1.0 - NoV, 4.3)) * coat * 0.66 * (0.55 + 0.45 * ao);
   }
-  if (jadeSSS > 0.2 && glazeBlend > 0.5 && uFired > 0.5) {
-    color += baseColor * pow(1.0 - NoV, 3.0) * (1.0 - vSurf.x) * (1.0 - vSurf.z) * jadeSSS * 0.22;
+  if (jadeSSS > 0.16 && glazeBlend > 0.5 && uFired > 0.5) {
+    // Warm translucent Song-jade subsurface scattering & thin-rim backscatter
+    float rimGlow = pow(1.0 - NoV, 2.55);
+    float thinRim = smoothstep(0.62, 1.0, vUv.y) * 0.38 + 0.62;
+    vec3 jadeTint = mix(baseColor, baseColor * vec3(1.04, 1.07, 1.03) + vec3(0.02, 0.03, 0.025), 0.5);
+    color += jadeTint * rimGlow * thinRim * (1.0 - vSurf.x * 0.45) * (1.0 - vSurf.z) * jadeSSS * 0.32;
   }
 
   // Stage 1 Kintsugi Inspection Fracture Node Beacons (寻裂标记光环)

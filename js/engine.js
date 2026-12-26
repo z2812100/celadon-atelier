@@ -96,6 +96,8 @@ CA.Engine = (() => {
       this.sculptFeedback = null;
       this._sculptStartHit = null;
       this._paintStartSnapPushed = false;
+      this.paintStampScale = 1.0;
+      this.firingSpeed = 1.0;
       this._pointerDownTime = 0;
       this._sculptStartSnapPushed = false;
       this._pausedHidden = false;
@@ -1167,6 +1169,8 @@ CA.Engine = (() => {
           } else if (this.pointerMode === 'paint' && this._paintStartSnapPushed && (performance.now() - this._pointerDownTime) < 220) {
             this.painter.undo();
             this._paintStartSnapPushed = false;
+      this.paintStampScale = 1.0;
+      this.firingSpeed = 1.0;
             if (this.cb.onPaintChanged) this.cb.onPaintChanged();
           }
           this.sculptFeedback = null;
@@ -1186,6 +1190,8 @@ CA.Engine = (() => {
         this._pointerDownTime = performance.now();
         this._sculptStartSnapPushed = false;
         this._paintStartSnapPushed = false;
+      this.paintStampScale = 1.0;
+      this.firingSpeed = 1.0;
         this.pointerStart = { x: e.clientX, y: e.clientY };
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.pointerMoved = false;
@@ -1263,7 +1269,7 @@ CA.Engine = (() => {
           this._paintStartSnapPushed = true;
           this.pointerMode = 'paint';
           this.lastPaintUV = { u: hit.u, v: hit.v };
-          this.paintCursor = [hit.u, hit.v, this.paintMode === 'stamp' ? 0.085 : Math.max(0.018, this.paintSize / 512), 1.0];
+          this.paintCursor = [hit.u, hit.v, this.paintMode === 'stamp' ? 0.085 * (this.paintStampScale || 1.0) : Math.max(0.018, this.paintSize / 512), 1.0];
           c.classList.add('painting');
           this._applyPaintAt(hit.u, hit.v, true);
           return;
@@ -1474,7 +1480,7 @@ CA.Engine = (() => {
         if (this.pointerMode === 'paint') {
           const hit = intersectVessel(this._pointerToRay(e.clientX, e.clientY).ray, this.vessel, this.wheelAngle);
           if (hit) {
-            const radV = this.paintMode === 'stamp' ? 0.085 : Math.max(0.018, this.paintSize / 512);
+            const radV = this.paintMode === 'stamp' ? 0.085 * (this.paintStampScale || 1.0) : Math.max(0.018, this.paintSize / 512);
             this.paintCursor = [hit.u, hit.v, radV, 1.0];
             if (this.paintMode !== 'stamp') this._applyPaintAt(hit.u, hit.v, false);
             this.lastPaintUV = { u: hit.u, v: hit.v };
@@ -1635,7 +1641,7 @@ CA.Engine = (() => {
 
       const opts = {
         pigment: this.paintPigment,
-        radiusPx: this.paintSize,
+        radiusPx: this.paintMode === 'stamp' ? Math.round(24 * (this.paintStampScale || 1.0)) : this.paintSize,
         symmetry: this.paintSym,
         erase: this.paintMode === 'erase',
         moisture: this.paintMoisture,
@@ -1768,7 +1774,8 @@ CA.Engine = (() => {
 
     _updateFiring(dt) {
       if (!this.firingActive || !this.kilnSession) { CA.Audio.updateKiln(0); return; }
-      const tick = this.kilnSession.step(dt);
+      const speedMul = Math.max(1.0, this.firingSpeed || 1.0);
+      const tick = this.kilnSession.step(dt * speedMul);
       if (!tick) return;
 
       this.kilnHeat = tick.heat;
@@ -2427,62 +2434,93 @@ CA.Engine = (() => {
       return thumb.toDataURL('image/jpeg', 0.88);
     }
 
-    generateMuseumPoster({ title, glazeName, specs, score, sealText, kilnNote, kintsugiScore = null, customSeal = '天工瓷坊' }) {
-      const pw = 1080, ph = 1350;
+    generateMuseumPoster({
+      title, glazeName, specs, score, sealText, kilnNote,
+      kintsugiScore = null, customSeal = '天工瓷坊',
+      collectorName = '', collectorQuote = '', valuationTaels = null,
+    }) {
+      const pw = 1080, ph = 1440;
       const c = document.createElement('canvas');
       c.width = pw; c.height = ph;
       const ctx = c.getContext('2d');
       const isPaper = this.lightKey === 'morning';
 
-      ctx.fillStyle = isPaper ? '#f3efe6' : '#131518';
+      // Classical Song–Ming Xuan Silk Scroll Background
+      ctx.fillStyle = isPaper ? '#f4efe3' : '#121619';
       ctx.fillRect(0, 0, pw, ph);
 
-      ctx.strokeStyle = isPaper ? 'rgba(36, 32, 27, 0.22)' : 'rgba(200, 168, 112, 0.30)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(38, 38, pw - 76, ph - 76);
+      // Double-Ruled Classical Song-Edition Frame + Corner Fretwork
+      const lineMain = isPaper ? 'rgba(68, 52, 34, 0.30)' : 'rgba(206, 172, 114, 0.36)';
+      const lineSub  = isPaper ? 'rgba(142, 105, 50, 0.16)' : 'rgba(206, 172, 114, 0.16)';
+      ctx.strokeStyle = lineMain; ctx.lineWidth = 2.5;
+      ctx.strokeRect(34, 34, pw - 68, ph - 68);
+      ctx.strokeStyle = lineSub; ctx.lineWidth = 1.2;
+      ctx.strokeRect(43, 43, pw - 86, ph - 86);
+
+      // Four-Corner Classical Brackets
+      ctx.strokeStyle = isPaper ? '#8e6932' : '#cfa96e';
+      ctx.lineWidth = 3;
+      for (const [cx, cy, sx, sy] of [[34,34,1,1],[pw-34,34,-1,1],[34,ph-34,1,-1],[pw-34,ph-34,-1,-1]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + sy * 28); ctx.lineTo(cx, cy); ctx.lineTo(cx + sx * 28, cy);
+        ctx.stroke();
+      }
 
       const sw = this.canvas.width, sh = this.canvas.height;
-      const frameW = pw - 112, frameH = 910;
+      const frameW = pw - 116, frameH = 880;
       const scale = Math.max(frameW / sw, frameH / sh);
       const dw = sw * scale, dh = sh * scale;
 
       ctx.save();
-      ctx.beginPath(); ctx.rect(56, 56, frameW, frameH); ctx.clip();
-      ctx.drawImage(this.canvas, 56 + (frameW - dw) / 2, 56 + (frameH - dh) / 2, dw, dh);
-      const grad = ctx.createLinearGradient(0, 810, 0, 966);
-      grad.addColorStop(0, isPaper ? 'rgba(243,239,230,0)' : 'rgba(19,21,24,0)');
-      grad.addColorStop(1, isPaper ? 'rgba(243,239,230,1)' : 'rgba(19,21,24,1)');
+      ctx.beginPath(); ctx.rect(58, 58, frameW, frameH); ctx.clip();
+      ctx.drawImage(this.canvas, 58 + (frameW - dw) / 2, 58 + (frameH - dh) / 2, dw, dh);
+      const grad = ctx.createLinearGradient(0, 780, 0, 938);
+      grad.addColorStop(0, isPaper ? 'rgba(244,239,227,0)' : 'rgba(18,22,25,0)');
+      grad.addColorStop(1, isPaper ? 'rgba(244,239,227,1)' : 'rgba(18,22,25,1)');
       ctx.fillStyle = grad;
-      ctx.fillRect(56, 810, frameW, 156);
+      ctx.fillRect(58, 780, frameW, 158);
       ctx.restore();
 
-      ctx.fillStyle = isPaper ? '#3c6e66' : '#c8a870';
+      const valBadge = valuationTaels ? `   ·   汴京雅集润格 ${valuationTaels} 两` : '';
+      ctx.fillStyle = isPaper ? '#396b62' : '#cfa96e';
       ctx.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('天工瓷坊 · CELADON ATELIER v5.0 典藏图录', 82, 1036);
+      ctx.fillText(`天工瓷坊 · 宋明雅集典藏立轴${valBadge}`, 82, 1004);
 
-      ctx.fillStyle = isPaper ? '#221e19' : '#f2ece0';
+      ctx.fillStyle = isPaper ? '#221c16' : '#f2ece0';
       ctx.font = '700 50px "Songti SC", "SimSun", Georgia, serif';
-      ctx.fillText(title || '素雅瓷瓶', 82, 1112);
+      ctx.fillText(title || '素雅瓷瓶', 82, 1076);
 
-      ctx.fillStyle = isPaper ? '#5e584e' : '#a8a298';
-      ctx.font = '400 23px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(`${glazeName}   |   高 ${specs.heightCm.toFixed(1)} cm · 腹径 ${specs.maxDiaCm.toFixed(1)} cm · 最薄壁 ${specs.minWallMm.toFixed(1)} mm`, 82, 1172);
+      ctx.fillStyle = isPaper ? '#5e564a' : '#aca497';
+      ctx.font = '400 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${glazeName}   |   高 ${specs.heightCm.toFixed(1)} cm · 腹径 ${specs.maxDiaCm.toFixed(1)} cm · 最薄壁 ${specs.minWallMm.toFixed(1)} mm`, 82, 1132);
+
+      if (collectorQuote) {
+        ctx.fillStyle = isPaper ? '#755628' : '#d5b37c';
+        ctx.font = '400 20px "Songti SC", "SimSun", serif';
+        const colLine = `${collectorName ? collectorName + '题跋：' : ''}${collectorQuote}`.slice(0, 40);
+        ctx.fillText(colLine, 82, 1182);
+      }
 
       const dateStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
       const kStr = kintsugiScore != null ? ` · 金缮 ${kintsugiScore}分` : '';
-      ctx.fillStyle = isPaper ? '#7d766b' : '#7b766d';
-      ctx.font = '400 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(`${kilnNote || '正烧成器'}   |   总评 ${score}分${kStr}   |   底款：${customSeal}   |   ${dateStr}`, 82, 1230);
+      ctx.fillStyle = isPaper ? '#7a7266' : '#857e73';
+      ctx.font = '400 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${kilnNote || '正烧成器'}   |   总评 ${score}分${kStr}   |   底款：${customSeal}   |   ${dateStr}`, 82, 1236);
 
+      ctx.fillStyle = isPaper ? 'rgba(57, 107, 98, 0.72)' : 'rgba(114, 179, 167, 0.75)';
+      ctx.font = '500 17px ui-monospace, Consolas, monospace';
+      ctx.fillText('在线赏玩工坊 · z2812100.github.io/celadon-atelier', 82, 1366);
+
+      // Cinnabar Appraisal Seal
       ctx.save();
-      ctx.translate(928, 1138);
-      ctx.rotate(-0.06);
-      ctx.fillStyle = 'rgba(166, 50, 38, 0.12)';
-      ctx.strokeStyle = '#a63226';
+      ctx.translate(932, 1084);
+      ctx.rotate(-0.05);
+      ctx.fillStyle = 'rgba(168, 50, 37, 0.12)';
+      ctx.strokeStyle = '#a83225';
       ctx.lineWidth = 4;
       ctx.fillRect(-52, -52, 104, 104);
       ctx.strokeRect(-52, -52, 104, 104);
-      ctx.fillStyle = '#a63226';
+      ctx.fillStyle = '#a83225';
       ctx.font = '700 31px "Songti SC", "SimSun", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -2491,9 +2529,10 @@ CA.Engine = (() => {
       ctx.fillText(lines[1] || '雅器', 0, 21);
       ctx.restore();
 
+      // Reign / Studio Bottom 4-Char Seal
       const mark = (customSeal || '天工瓷坊').slice(0, 4).padEnd(4, '制');
       ctx.save();
-      ctx.translate(812, 1138);
+      ctx.translate(932, 1336);
       ctx.strokeStyle = isPaper ? '#2a4a82' : '#7ca4e6';
       ctx.lineWidth = 2;
       ctx.strokeRect(-32, -32, 64, 64);

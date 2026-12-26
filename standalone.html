@@ -10,57 +10,62 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>天工瓷坊 · Celadon Atelier v5.5</title>
+  <title>天工瓷坊 · Celadon Atelier v6.0</title>
   <style>
-/* Song-Dynasty Museum Curatorial Aesthetic — Xuan Paper (Day) & Ink Stone (Night) */
+/* Song–Ming Literati Scholar's Atelier Aesthetic — Xuan Silk Paper (Day) & Longquan Ink Jade (Night) */
 :root {
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  --radius: 5px;
+  --radius: 6px;
   --radius-sm: 4px;
+  --mob-panel-h: 33dvh;
 }
 
 body.theme-paper {
-  --bg: #f3efe6;
-  --bg-panel: #f7f4ec;
-  --bg-card: #efeae0;
-  --bg-chip: rgba(36, 32, 27, 0.035);
-  --bg-chip-hover: rgba(36, 32, 27, 0.075);
-  --border: rgba(36, 32, 27, 0.13);
-  --border-strong: rgba(36, 32, 27, 0.28);
-  --text: #221e19;
-  --text-muted: #6c655a;
-  --celadon: #3c6e66;
-  --celadon-bg: rgba(60, 110, 102, 0.12);
-  --celadon-fg: #f8f6f0;
-  --ochre: #8c6a38;
-  --ochre-bg: rgba(140, 106, 56, 0.12);
-  --cinnabar: #a63226;
-  --cinnabar-bg: rgba(166, 50, 38, 0.10);
-  --hud-bg: rgba(247, 244, 236, 0.88);
-  --shadow: 0 8px 24px rgba(36, 32, 27, 0.09);
+  --bg: #f3ede1;
+  --bg-panel: #f8f4ea;
+  --bg-card: #f2ece0;
+  --bg-soft: rgba(124, 96, 56, 0.04);
+  --bg-chip: rgba(58, 44, 28, 0.04);
+  --bg-chip-hover: rgba(58, 44, 28, 0.08);
+  --border: rgba(74, 56, 36, 0.14);
+  --border-inner: rgba(146, 112, 62, 0.09);
+  --border-strong: rgba(74, 56, 36, 0.30);
+  --text: #241e18;
+  --text-muted: #6e6354;
+  --celadon: #396b62;
+  --celadon-bg: rgba(57, 107, 98, 0.12);
+  --celadon-fg: #faf7f0;
+  --ochre: #8e6932;
+  --ochre-bg: rgba(142, 105, 50, 0.12);
+  --cinnabar: #a83225;
+  --cinnabar-bg: rgba(168, 50, 37, 0.10);
+  --hud-bg: rgba(249, 245, 236, 0.86);
+  --shadow: 0 10px 28px rgba(48, 36, 22, 0.10);
 }
 
 body.theme-ink {
-  --bg: #131518;
-  --bg-panel: #181b1f;
-  --bg-card: #1d2127;
-  --bg-chip: rgba(238, 231, 218, 0.045);
-  --bg-chip-hover: rgba(238, 231, 218, 0.09);
-  --border: rgba(238, 231, 218, 0.11);
-  --border-strong: rgba(196, 168, 118, 0.36);
-  --text: #eee7da;
-  --text-muted: #989389;
-  --celadon: #73ada3;
-  --celadon-bg: rgba(115, 173, 163, 0.16);
-  --celadon-fg: #121716;
-  --ochre: #c8a870;
-  --ochre-bg: rgba(200, 168, 112, 0.15);
-  --cinnabar: #c6473a;
-  --cinnabar-bg: rgba(198, 71, 58, 0.15);
-  --hud-bg: rgba(22, 25, 29, 0.86);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --bg: #111517;
+  --bg-panel: #161b1e;
+  --bg-card: #1b2125;
+  --bg-soft: rgba(212, 182, 128, 0.04);
+  --bg-chip: rgba(238, 231, 218, 0.05);
+  --bg-chip-hover: rgba(238, 231, 218, 0.095);
+  --border: rgba(226, 210, 182, 0.12);
+  --border-inner: rgba(206, 172, 114, 0.08);
+  --border-strong: rgba(206, 172, 114, 0.38);
+  --text: #efe8da;
+  --text-muted: #9a9386;
+  --celadon: #72b3a7;
+  --celadon-bg: rgba(114, 179, 167, 0.16);
+  --celadon-fg: #101615;
+  --ochre: #cfa96e;
+  --ochre-bg: rgba(207, 169, 110, 0.15);
+  --cinnabar: #c9483b;
+  --cinnabar-bg: rgba(201, 72, 59, 0.15);
+  --hud-bg: rgba(20, 25, 28, 0.85);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -96,11 +101,12 @@ html, body {
 .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
 .brand-text { min-width: 0; overflow: hidden; }
 .brand-seal {
-  width: 30px; height: 30px; border-radius: 3px;
+  width: 31px; height: 31px; border-radius: 3px;
   background: var(--cinnabar); color: #faf4ec;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-serif); font-size: 17px; font-weight: 700;
   letter-spacing: 0; flex-shrink: 0;
+  box-shadow: inset 0 0 0 1.5px rgba(250, 244, 236, 0.36), 0 2px 6px rgba(168, 50, 37, 0.22);
 }
 .brand-title {
   font-family: var(--font-serif); font-size: 16px; font-weight: 700;
@@ -175,25 +181,32 @@ body.special-mode-active .stepper {
 }
 
 .panel {
-  background: var(--bg-panel); border-right: 1px solid var(--border);
-  padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; z-index: 10;
+  background:
+    radial-gradient(ellipse at top, rgba(168, 132, 76, 0.055), transparent 68%),
+    var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 13px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; z-index: 10;
 }
 .panel-right { border-right: none; border-left: 1px solid var(--border); }
 .panel::-webkit-scrollbar { width: 4px; }
 .panel::-webkit-scrollbar-thumb { background: var(--border-strong); }
 
-.stage-panel { display: flex; flex-direction: column; gap: 12px; }
+.stage-panel { display: flex; flex-direction: column; gap: 11px; }
 
+/* Song-Edition Double-Line Classical Cards (宋版书卷双栏卡片) */
 .panel-section, .commission-card, .appraisal-card {
-  background: var(--bg-card); border: 1px solid var(--border);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 0 0 2px var(--bg-panel), inset 0 0 0 3px var(--border-inner);
   border-radius: var(--radius); padding: 12px;
   display: flex; flex-direction: column; gap: 9px;
+  position: relative;
 }
 
 .section-title {
-  font-family: var(--font-serif); font-size: 13px; font-weight: 700;
-  letter-spacing: 0.12em; color: var(--text);
-  border-left: 2px solid var(--celadon); padding-left: 8px;
+  font-family: var(--font-serif); font-size: 13.5px; font-weight: 700;
+  letter-spacing: 0.14em; color: var(--text);
+  border-left: 2.5px solid var(--cinnabar); padding-left: 8px;
 }
 
 .section-subtitle {
@@ -836,9 +849,57 @@ input[type="range"] { width: 100%; accent-color: var(--celadon); cursor: pointer
 .shelf-empty { grid-column: 1 / -1; text-align: center; padding: 44px 20px; color: var(--text-muted); }
 
 /* Mobile-Only Helpers (hidden on Desktop > 900px) */
+.mobile-sheet-header,
 .mobile-sheet-tabs,
 .mobile-quick-bar {
   display: none;
+}
+
+/* v6.0 Topbar Curatorial Utility Popover (雅集匣), Stamp Scale, Fast Fire & Collector Market */
+.more-menu-wrap { position: relative; }
+.more-menu-btn.open {
+  background: var(--ochre-bg); border-color: var(--ochre); color: var(--ochre); font-weight: 600;
+}
+.more-menu-popover {
+  position: absolute; right: 0; top: calc(100% + 7px); z-index: 80;
+  min-width: 208px; padding: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow), inset 0 0 0 2px var(--border-inner);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.menu-item-btn {
+  width: 100%; justify-content: flex-start; height: 34px; padding: 0 10px;
+  border-color: transparent; font-family: var(--font-serif); font-size: 12.5px;
+}
+.menu-item-btn:hover {
+  background: var(--bg-card); border-color: var(--border);
+}
+.stamp-scale-box {
+  padding: 6px 8px 3px; border-radius: var(--radius-sm);
+  background: var(--bg-soft); border: 1px dashed var(--border);
+}
+.fast-fire-btn.active {
+  background: var(--cinnabar) !important; color: #fff7ef !important; border-color: var(--cinnabar) !important;
+}
+.collector-box {
+  margin-top: 4px; padding: 10px 11px; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--ochre-bg), transparent 85%);
+  border: 1px solid var(--border-strong);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.collector-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.collector-tag {
+  font-family: var(--font-serif); font-size: 12px; font-weight: 700;
+  color: var(--ochre); letter-spacing: 0.08em;
+}
+.collector-price {
+  font-size: 12.5px; font-weight: 700; color: var(--cinnabar);
+  background: var(--cinnabar-bg); padding: 1px 7px; border-radius: 999px;
+}
+.collector-quote {
+  font-family: var(--font-serif); font-size: 12px; line-height: 1.55; color: var(--text);
 }
 .mob-dot {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;
@@ -885,25 +946,33 @@ input[type="range"] { width: 100%; accent-color: var(--celadon); cursor: pointer
 }
 .cta-ready { animation: ctaPulse 1.8s ease-in-out infinite; }
 
-/* v5.7 Sculpt Direction Vector Canvas & 360° Thumb Turntable Slider */
+/* v6.0 Sculpt Direction Vector Canvas & Unified Studio Turntable Capsule */
 .sculpt-guide-canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 16;
 }
 .turntable-bar {
-  position: absolute; left: 50%; transform: translateX(-50%); bottom: 58px; z-index: 21;
-  width: min(320px, 54%);
-  display: flex; align-items: center; gap: 8px;
-  padding: 5px 11px; border-radius: 999px;
-  background: var(--hud-bg); backdrop-filter: blur(8px);
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 56px; z-index: 21;
+  width: min(440px, 84%);
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--hud-bg); backdrop-filter: blur(10px);
   border: 1px solid var(--border); box-shadow: var(--shadow);
   pointer-events: auto;
 }
-.turntable-bar input[type="range"] { flex: 1; margin: 0; height: 4px; accent-color: var(--celadon); }
-.tt-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.turntable-bar input[type="range"] { flex: 1; min-width: 72px; margin: 0; height: 4px; accent-color: var(--celadon); }
+.tt-pill {
+  background: var(--bg-chip); border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); font-size: 11.5px; font-weight: 600; font-family: inherit;
+  padding: 3px 9px; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+}
+.tt-pill:hover { border-color: var(--border-strong); }
+.tt-pill.orbit-locked {
+  background: var(--celadon) !important; color: var(--celadon-fg) !important; border-color: var(--celadon) !important;
+}
 .tt-deg {
   background: transparent; border: 1px solid var(--border); border-radius: 999px;
-  color: var(--text); font-size: 11px; padding: 1px 7px; cursor: pointer; min-width: 40px;
+  color: var(--text-muted); font-size: 10.5px; padding: 2px 6px; cursor: pointer; min-width: 38px;
 }
 .tt-deg:hover { border-color: var(--celadon); color: var(--celadon); }
 body.showroom-active .turntable-bar,
@@ -948,37 +1017,60 @@ body.mob-drawer-collapsed .museum-drawer {
   .brand-sub, .brand-tagline { display: none; }
 
   .header-actions {
-    flex: 1 1 0%; min-width: 0; overflow-x: auto; flex-wrap: nowrap;
-    gap: 5px; padding-bottom: 2px; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    display: contents;
   }
-  .header-actions::-webkit-scrollbar { display: none; }
-  .mode-switch { flex-shrink: 0; }
-  .mode-pill { padding: 4px 7px; font-size: 11px; }
-  .icon-btn { height: 28px; padding: 0 7px; font-size: 11px; }
+  .brand { order: 1; margin-right: auto; }
+  #btnEasyMode, #btnShelf, #moreMenuWrap { order: 1; }
+  .mode-switch {
+    order: 2; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+  }
+  .mode-pill { padding: 4px 2px; font-size: 11.5px; text-align: center; }
+  .icon-btn { height: 27px; padding: 0 7px; font-size: 11px; }
+  #btnShelf > span:not(.badge) { display: none; }
+  .more-menu-popover { right: 0; top: calc(100% + 5px); min-width: 196px; }
 
   .stepper {
     order: 3; width: 100%; justify-content: space-around;
     border-top: 1px solid var(--border); padding-top: 2px; gap: 0;
   }
-  .step-btn { padding: 5px 4px; font-size: 11.5px; gap: 4px; }
-  .step-sep { font-size: 10px; opacity: 0.5; }
+  .step-btn { padding: 4px 6px; font-size: 12px; gap: 4px; }
+  .step-sep { font-size: 11px; opacity: 0.45; }
 
-  /* Flex-Column Mobile Workspace: Viewport Top + Tabbed Bottom Sheet */
+  /* Flex-Column Mobile Workspace: Large Immersive 3D Stage + Draggable Multi-Snap Sheet */
   .workspace {
     display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;
   }
   .stage-viewport {
-    order: 1; flex: 1 1 54%; min-height: 220px; width: 100%;
+    order: 1; flex: 1 1 auto; min-height: 210px; width: 100%;
   }
 
-  .mobile-sheet-tabs {
-    order: 2; display: flex; flex-shrink: 0; height: 38px;
-    background: var(--bg-panel); border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border); z-index: 15;
+  .mobile-sheet-header {
+    order: 2; display: flex; flex-direction: column; flex-shrink: 0;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -4px 16px rgba(24, 18, 12, 0.08);
+    z-index: 15;
   }
-  body.showroom-active .mobile-sheet-tabs,
-  body.special-mode-active .mobile-sheet-tabs {
+  .sheet-drag-handle {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    height: 20px; cursor: ns-resize; touch-action: none; position: relative;
+  }
+  .sheet-grabber-bar {
+    display: block; width: 36px; height: 4px; border-radius: 999px;
+    background: var(--border-strong);
+  }
+  .sheet-snap-badge {
+    position: absolute; right: 10px; font-size: 10px; color: var(--text-muted);
+    font-family: var(--font-sans);
+  }
+  .mobile-sheet-tabs {
+    display: flex; flex-shrink: 0; height: 34px;
+  }
+  body.showroom-active .mobile-sheet-header,
+  body.special-mode-active .mobile-sheet-header {
     display: none !important;
   }
   .mob-tab {
@@ -991,7 +1083,8 @@ body.mob-drawer-collapsed .museum-drawer {
   }
 
   .panel {
-    order: 3; flex: 0 0 38%; max-height: 41dvh; width: 100%;
+    order: 3; flex: 0 0 var(--mob-panel-h, 33dvh); height: var(--mob-panel-h, 33dvh);
+    max-height: 64dvh; width: 100%;
     padding: 10px; gap: 9px; border: none; overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -1006,28 +1099,28 @@ body.mob-drawer-collapsed .museum-drawer {
   body.showroom-active .stage-viewport,
   body.special-mode-active .stage-viewport { flex: 1 1 100%; height: 100%; }
 
-  /* Compact Viewport HUD on Mobile */
-  .viewport-hud-top { top: 8px; left: 8px; right: 8px; gap: 5px; flex-wrap: wrap; }
+  /* Single-Line Clean Viewport Top Bar & Unified Bottom Capsule on Mobile */
+  .viewport-hud-top { top: 7px; left: 8px; right: 8px; gap: 6px; flex-wrap: nowrap; }
   #stageHint {
-    display: block; width: 100%; font-size: 11px; padding: 4px 9px;
+    display: block; flex: 1 1 auto; min-width: 0; font-size: 11px; padding: 4px 9px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .hud-top-right { width: 100%; justify-content: flex-end; gap: 5px; }
-  #btnOrbitToggle, #btnRotate90 { display: none; }
+  .hud-top-right { width: auto; justify-content: flex-end; gap: 4px; flex-shrink: 0; }
   .hud-pill { padding: 4px 8px; font-size: 11px; }
 
-  .viewport-hud-bottom { bottom: 8px; left: 8px; right: 8px; gap: 6px; }
-  .spec-readout { padding: 4px 7px; font-size: 10.5px; gap: 4px; flex-wrap: wrap; }
+  .viewport-hud-bottom { bottom: 7px; left: 8px; right: 8px; gap: 6px; flex-wrap: nowrap; }
+  .spec-readout { padding: 3.5px 7px; font-size: 10.5px; gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
   .spec-readout .dot { display: none; }
-  .stage-nav-cta button { padding: 6px 10px; font-size: 11.5px; }
+  .stage-nav-cta { flex-shrink: 0; gap: 5px; }
+  .stage-nav-cta button { padding: 6px 9px; font-size: 11.5px; white-space: nowrap; }
 
-  /* Floating Thumb Quick Actions & 360° Turntable on Mobile Viewport */
   .turntable-bar {
     left: 8px; right: 8px; transform: none; width: auto;
-    bottom: 44px; padding: 4px 10px; gap: 7px;
+    bottom: 41px; padding: 3.5px 7px; gap: 5px;
   }
+  .tt-pill { padding: 3px 7.5px; font-size: 11px; }
   .mobile-quick-bar {
-    position: absolute; left: 8px; bottom: 78px; z-index: 22;
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 46px; z-index: 22;
     display: flex; align-items: center; gap: 6px; pointer-events: auto;
   }
   body.showroom-active .mobile-quick-bar,
@@ -1077,9 +1170,9 @@ body.mob-drawer-collapsed .museum-drawer {
 @media (max-width: 440px) {
   .step-sep { display: none; }
   .step-btn { padding: 5px 2px; font-size: 11px; gap: 2px; letter-spacing: 0.02em; }
-  .spec-readout > span:nth-child(n+7) { display: none; }
+  .spec-readout > span:nth-child(n+5) { display: none; }
   .spec-readout { font-size: 10.5px; padding: 4px 7px; gap: 6px; }
-  .stage-nav-cta button { padding: 6px 9px; font-size: 11px; }
+  .stage-nav-cta button { padding: 6px 8.5px; font-size: 11px; }
 }
 
 /* Mobile Landscape Split Layout (Grid: Full-Height 3D Left + Tabbed Sheet Right!) */
@@ -1088,10 +1181,12 @@ body.mob-drawer-collapsed .museum-drawer {
     display: grid; grid-template-columns: 1fr 278px; grid-template-rows: 34px 1fr;
   }
   .stage-viewport { grid-column: 1; grid-row: 1 / 3; height: 100%; min-height: 0; }
-  .mobile-sheet-tabs {
-    grid-column: 2; grid-row: 1; display: flex !important; height: 34px;
-    border-top: none; border-left: 1px solid var(--border);
+  .mobile-sheet-header {
+    grid-column: 2; grid-row: 1; display: flex !important; border-radius: 0;
+    border-top: none; border-left: 1px solid var(--border); box-shadow: none;
   }
+  .sheet-drag-handle { display: none; }
+  .mobile-sheet-tabs { height: 34px; }
   .mob-tab { font-size: 11.5px; }
   .panel {
     grid-column: 2; grid-row: 2; max-height: none; height: 100%;
@@ -1115,35 +1210,35 @@ body.mob-drawer-collapsed .museum-drawer {
       <div class="brand">
         <div class="brand-seal" aria-hidden="true">瓷</div>
         <div class="brand-text">
-          <div class="brand-title">天工瓷坊 <span class="brand-sub">CELADON ATELIER v5.0</span></div>
-          <div class="brand-tagline">试壶 · 碎玉 · 窑火 · 百年窑记</div>
+          <div class="brand-title">天工瓷坊 <span class="brand-sub">宋明雅集 · v6.0</span></div>
+          <div class="brand-tagline">拉坯 · 分水 · 窑火 · 汴京鉴藏</div>
         </div>
       </div>
 
       <nav class="stepper" aria-label="制瓷工序">
         <button class="step-btn active" data-stage="sculpt">
           <span class="step-num">壹</span>
-          <span class="step-label">塑形拼壶</span>
+          <span class="step-label">塑形</span>
         </button>
-        <span class="step-sep">/</span>
+        <span class="step-sep">·</span>
         <button class="step-btn" data-stage="glaze">
           <span class="step-num">贰</span>
-          <span class="step-label">笔墨施釉</span>
+          <span class="step-label">施釉</span>
         </button>
-        <span class="step-sep">/</span>
+        <span class="step-sep">·</span>
         <button class="step-btn" data-stage="fire">
           <span class="step-num">叁</span>
-          <span class="step-label">烧成实验</span>
+          <span class="step-label">入窑</span>
         </button>
-        <span class="step-sep">/</span>
+        <span class="step-sep">·</span>
         <button class="step-btn" data-stage="gallery">
           <span class="step-num">肆</span>
-          <span class="step-label">鉴赏传世</span>
+          <span class="step-label">品鉴</span>
         </button>
       </nav>
 
       <div class="header-actions">
-        <button id="btnEasyMode" class="icon-btn easy-on" title="轻松匠人：自动润泥防塌坯、辅助跟烧，适合新手轻松上手；点击可切回拟真物理">
+        <button id="btnEasyMode" class="icon-btn easy-on" title="轻松匠人：自动润泥防塌坯、金线轻吸附、辅助跟烧；点击可切回拟真物理">
           <span>轻松 ✓</span>
         </button>
         <div class="mode-switch" role="group" aria-label="模式切换">
@@ -1152,35 +1247,44 @@ body.mob-drawer-collapsed .museum-drawer {
           <button id="btnModeArchive" class="mode-pill">失传复原</button>
           <button id="btnModeDaily" class="mode-pill">每日特旨</button>
         </div>
-        <button id="btnOpenSherdLab" class="icon-btn sherd-launch-btn" title="进入《碎玉重生》三维碎片考古复原台">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/><line x1="12" y1="2" x2="9" y2="12"/><line x1="9" y1="12" x2="18" y2="21"/><line x1="9" y1="12" x2="2" y2="8.5"/></svg>
-          <span>碎玉重生</span>
-        </button>
-        <button id="btnCompendium" class="icon-btn" title="名窑图鉴与匠师品阶">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span id="rankLabel">图鉴</span>
-          <span id="traitCountBadge" class="badge">0/12</span>
-        </button>
-        <button id="btnTheme" class="icon-btn" title="切换展厅昼夜">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-          <span id="themeLabel">夜展</span>
-        </button>
         <button id="btnShelf" class="icon-btn" title="博古架藏品与私人三维瓷博馆">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
           <span>瓷博馆</span>
           <span id="shelfCount" class="badge">0</span>
         </button>
-        <button id="btnInstallPwa" class="icon-btn hidden" title="安装到手机主屏幕或电脑桌面，离线随时畅玩">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>安装</span>
-        </button>
-        <button id="btnOnboarding" class="icon-btn" title="一分钟快速上手引导">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </button>
-        <button id="btnSound" class="icon-btn" title="音效开关">
-          <svg id="iconSoundOn" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
-        </button>
+        <div class="more-menu-wrap" id="moreMenuWrap">
+          <button id="btnMoreMenu" class="icon-btn more-menu-btn" aria-expanded="false" title="雅集百宝箱：碎玉重生、名窑图鉴、昼夜切换、音效与引导">
+            <span>雅集匣 ▾</span>
+          </button>
+          <div id="moreMenuPopover" class="more-menu-popover hidden" role="menu">
+            <button id="btnOpenSherdLab" class="icon-btn sherd-launch-btn menu-item-btn" title="进入《碎玉重生》三维碎片考古复原台">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/><line x1="12" y1="2" x2="9" y2="12"/><line x1="9" y1="12" x2="18" y2="21"/><line x1="9" y1="12" x2="2" y2="8.5"/></svg>
+              <span>碎玉重生 · 考古复原</span>
+            </button>
+            <button id="btnCompendium" class="icon-btn menu-item-btn" title="名窑图鉴与匠师品阶">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span id="rankLabel">图鉴</span>
+              <span id="traitCountBadge" class="badge">0/12</span>
+            </button>
+            <button id="btnTheme" class="icon-btn menu-item-btn" title="切换展厅昼夜（宣纸素绢 / 松烟墨玉）">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              <span>展厅光色 · <b id="themeLabel">夜展</b></span>
+            </button>
+            <button id="btnSound" class="icon-btn menu-item-btn" title="音效开关">
+              <svg id="iconSoundOn" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+              <span>工坊雅乐与叩瓷音</span>
+            </button>
+            <button id="btnOnboarding" class="icon-btn menu-item-btn" title="一分钟快速上手引导">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>入坊指南 · 一分钟上手</span>
+            </button>
+            <button id="btnInstallPwa" class="icon-btn menu-item-btn hidden" title="安装到手机主屏幕或电脑桌面，离线随时畅玩">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>安装到桌面 / 主屏幕</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -1381,13 +1485,21 @@ body.mob-drawer-collapsed .museum-drawer {
               <button class="chip" data-paint-mode="erase">洗去</button>
             </div>
 
-            <div id="stampPicker" class="stamp-grid hidden">
+            <div class="section-subtitle" style="margin-top:2px">传统纹样直印（点选即可在瓷面一键盖印）</div>
+            <div id="stampPicker" class="stamp-grid">
               <button class="stamp-btn active" data-stamp="lotus">分水莲花</button>
               <button class="stamp-btn" data-stamp="cloud">如意祥云</button>
               <button class="stamp-btn" data-stamp="wave">海水江崖</button>
               <button class="stamp-btn" data-stamp="meander">回纹锦带</button>
               <button class="stamp-btn" data-stamp="bamboo">清风墨竹</button>
               <button class="stamp-btn" data-stamp="plum">折枝寒梅</button>
+            </div>
+            <div id="stampScaleRow" class="stamp-scale-box hidden">
+              <div class="slider-row">
+                <label for="stampScale">印纹尺寸缩放</label>
+                <span id="stampScaleVal" class="mono">1.00×</span>
+              </div>
+              <input id="stampScale" type="range" min="0.55" max="1.45" step="0.05" value="1.00" />
             </div>
           </div>
 
@@ -1491,7 +1603,10 @@ body.mob-drawer-collapsed .museum-drawer {
               按住鼓风添薪（空格）
             </button>
 
-            <button id="btnStartFiring" class="btn-fire full-btn">封窑点火</button>
+            <div class="action-row compact">
+              <button id="btnStartFiring" class="btn-fire full-btn">封窑点火</button>
+              <button id="btnFastFirePanel" class="btn-secondary hidden" title="加速快进烧窑进程 (2.6×)">⏩ 快进</button>
+            </div>
           </div>
         </section>
 
@@ -1691,26 +1806,23 @@ body.mob-drawer-collapsed .museum-drawer {
         <canvas id="loupeCanvas" class="loupe-canvas hidden" width="168" height="168"></canvas>
 
         <div class="viewport-hud-top">
-          <div id="stageHint" class="hud-pill">拖动泥坯塑形 · 空白处旋转视角 · 空格键蘸水润泥</div>
+          <div id="stageHint" class="hud-pill">拖动泥坯贴合目标金线</div>
           <div class="hud-top-right">
+            <button id="btnFastFire" class="hud-pill hud-btn fast-fire-btn hidden" title="切换 2.6× 窑火加速快进">
+              <span>⏩ 2.6× 快进</span>
+            </button>
             <button id="btnToggleSpecialDrawer" class="hud-pill hud-btn hidden" title="展开或收起浮动操作面板">
               <span id="specialDrawerToggleText">收起面板</span>
             </button>
-            <button id="btnOrbitToggle" class="hud-pill hud-btn" title="切换单指/左键：塑形绘画 ↔ 仅旋转视角（防误触）">
-              <span id="orbitToggleLabel">🖌 塑形中</span>
-            </button>
-            <button id="btnRotate90" class="hud-pill hud-btn" title="将器物平滑旋转 90° 查看侧面与背面">
-              <span>⟲ 转90°</span>
-            </button>
             <button id="btnCutaway" class="hud-pill hud-btn" title="实时三维纵剖面，查看动态坯壁与中空壶嘴流道">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 2"/><path d="M12 4C8 4 6 8 6 12s2 8 6 8"/></svg>
-              <span>剖面检视</span>
+              <span class="hud-btn-lbl">剖面</span>
             </button>
             <button id="btnLoupe" class="hud-pill hud-btn" title="2.8× 釉面与金缮光学放大镜">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>放大镜</span>
+              <span class="hud-btn-lbl">放大镜</span>
             </button>
-            <div id="acousticBadge" class="hud-pill hidden">推演器声 <span id="acousticHz" class="mono">496 Hz</span></div>
+            <div id="acousticBadge" class="hud-pill hidden">器声 <span id="acousticHz" class="mono">496 Hz</span></div>
           </div>
         </div>
 
@@ -1733,12 +1845,10 @@ body.mob-drawer-collapsed .museum-drawer {
           </div>
         </div>
 
-        <!-- Mobile Quick Thumb Controls (Orbit/Edit Lock + Rotate 90° + Sculpt Water/Undo + Firing Manual Bellows) -->
+        <!-- Firing Manual Bellows Floating Trigger (Mobile) -->
         <div id="mobileQuickBar" class="mobile-quick-bar">
-          <button id="btnMobOrbitToggle" class="hud-pill hud-btn mob-qbtn">🖌 塑形中</button>
-          <button id="btnMobRotate90" class="hud-pill hud-btn mob-qbtn">⟲ 转90°</button>
-          <button id="btnMobWater" class="hud-pill hud-btn mob-qbtn">蘸水</button>
-          <button id="btnMobUndo" class="hud-pill hud-btn mob-qbtn">撤销</button>
+          <button id="btnMobOrbitToggle" class="hidden" aria-hidden="true"></button>
+          <button id="btnMobRotate90" class="hidden" aria-hidden="true"></button>
           <button id="btnMobBellows" class="btn-bellows mob-bellows-btn hidden">按住鼓风添薪</button>
         </div>
 
@@ -1752,11 +1862,16 @@ body.mob-drawer-collapsed .museum-drawer {
           </div>
         </div>
 
-        <!-- v5.7 360° Thumb Turntable Angle Slider -->
+        <!-- v6.0 Unified Studio Control Capsule (Mode Toggle + 360° Turntable + 90° + Undo) -->
         <div id="turntableBar" class="turntable-bar">
-          <span class="tt-label">⟲ 转盘</span>
+          <button id="btnOrbitToggle" class="tt-pill" title="切换单指/左键：塑形绘画 ↔ 仅旋转视角（防误触）">
+            <span id="orbitToggleLabel">🖌 塑形</span>
+          </button>
           <input id="turntableSlider" type="range" min="-180" max="180" step="1" value="0" aria-label="360度转盘视角" />
-          <button id="btnResetTurntable" class="tt-deg mono" title="点击归正正面视角 (0°)">0°</button>
+          <button id="btnResetTurntable" class="tt-deg mono" title="点击归正正面视角 (0°)">+0°</button>
+          <button id="btnRotate90" class="tt-pill" title="顺时针旋转 90°">⟲90°</button>
+          <button id="btnMobWater" class="tt-pill hidden" title="蘸水润泥">蘸水</button>
+          <button id="btnMobUndo" class="tt-pill" title="撤销上一步">撤销</button>
         </div>
 
         <!-- Single-Vessel Bottom HUD -->
@@ -1975,12 +2090,18 @@ body.mob-drawer-collapsed .museum-drawer {
         <div id="toast" class="toast hidden"></div>
       </section>
 
-      <!-- Mobile Bottom Sheet Tab Switcher (hidden on desktop > 900px) -->
-      <nav id="mobileSheetTabs" class="mobile-sheet-tabs" aria-label="手机面板切换">
-        <button class="mob-tab active" data-mob-tab="tools">工坊工具</button>
-        <button class="mob-tab" data-mob-tab="info">诏书与品鉴 <span id="mobInfoDot" class="mob-dot hidden"></span></button>
-        <button class="mob-tab" data-mob-tab="collapse">收起看瓷</button>
-      </nav>
+      <!-- Mobile Draggable Bottom Sheet Header + Tab Switcher (hidden on desktop > 900px) -->
+      <div id="mobileSheetHeader" class="mobile-sheet-header">
+        <div id="sheetDragHandle" class="sheet-drag-handle" title="上下拖动调节面板高度，或轻点切换展开/收起">
+          <i class="sheet-grabber-bar"></i>
+          <span id="sheetSnapBadge" class="sheet-snap-badge">半屏 ▴▾</span>
+        </div>
+        <nav id="mobileSheetTabs" class="mobile-sheet-tabs" aria-label="手机面板切换">
+          <button class="mob-tab active" data-mob-tab="tools">工坊案几</button>
+          <button class="mob-tab" data-mob-tab="info">诏书品鉴 <span id="mobInfoDot" class="mob-dot hidden"></span></button>
+          <button class="mob-tab" data-mob-tab="collapse">收起赏瓷</button>
+        </nav>
+      </div>
 
       <!-- Right Curatorial Inspector -->
       <aside class="panel panel-right" id="rightPanel">
@@ -2028,6 +2149,10 @@ body.mob-drawer-collapsed .museum-drawer {
           <label class="toggle-row" id="toggleGhostRow">
             <span id="toggleGhostLabel">显示三维残片虚影</span>
             <input id="toggleGhost" type="checkbox" checked />
+          </label>
+          <label class="toggle-row" id="magneticSnapRow">
+            <span>金线轻吸附（贴近目标自动稳形）</span>
+            <input id="chkMagneticSnap" type="checkbox" checked />
           </label>
 
           <div id="missionNavRow" class="mission-nav">
@@ -2077,6 +2202,19 @@ body.mob-drawer-collapsed .museum-drawer {
             <div id="scoreTeapotWrap" class="hidden ks-pill-box" title="执壶五维器用功能评估"><span>器用</span><strong id="scoreTeapot" class="mono">—</strong></div>
           </div>
           <p id="appraisalComment" class="appraisal-comment"></p>
+
+          <!-- v6.0 Bianjing Literati Collector Appraisal & Valuation Market -->
+          <div id="collectorMarketBox" class="collector-box">
+            <div class="collector-head">
+              <span class="collector-tag" id="collectorNameTag">汴京雅集 · 博古斋主</span>
+              <span id="collectorValuation" class="collector-price mono">润格 — 两</span>
+            </div>
+            <div id="collectorQuote" class="collector-quote">待开窑定评后，雅集藏家将依器型、釉色与窑变奉上题跋与润格。</div>
+            <div class="action-row compact" style="margin-top:4px">
+              <button id="btnSellCollector" class="btn-gold sm">雅集结缘（换匠历）</button>
+              <button id="btnQuickSaveMuseum" class="btn-primary sm">珍藏入馆</button>
+            </div>
+          </div>
         </div>
       </aside>
     </main>
@@ -2987,6 +3125,20 @@ CA.Geometry = (() => {
       decorRule: { type: 'cobalt', minCov: 0.045, label: '青花对称纹饰' },
       fireRule: { minTemp: 1250, maxTemp: 1310, atmo: 'reduction', cool: 'slow', label: '还原焰 1260–1300°C · 缓冷养釉' },
     },
+    {
+      id: 'ge_guan', title: '陆 · 哥窑金丝铁线贯耳瓶',
+      desc: '须手拉丰肩梅瓶，拼接「官窑贯耳」，施「哥窑米黄釉」并急冷催发金丝铁线双色冰裂纹。',
+      preset: 'meiping', requiredGlaze: 'ge', requiredGlazeName: '哥窑米黄', requiredAttachment: 'guan_ears',
+      decorRule: { type: 'any_or_plain', minCov: 0.0, label: '素肌观片（无需彩绘）' },
+      fireRule: { minTemp: 1245, maxTemp: 1305, atmo: 'any', cool: 'quench', label: '1250–1300°C · 急冷金丝铁线' },
+    },
+    {
+      id: 'tenmoku_bowl', title: '柒 · 曜变天目建盏',
+      desc: '须手拉束口深腹茶盏，施「曜变天目黑釉」，以高温强还原焰烧出星斑虹彩，缓冷养釉。',
+      preset: 'teabowl', requiredGlaze: 'tenmoku', requiredGlazeName: '曜变天目', requiredAttachment: 'none',
+      decorRule: { type: 'any_or_plain', minCov: 0.0, label: '曜变星斑（免绘）' },
+      fireRule: { minTemp: 1275, maxTemp: 1335, atmo: 'reduction', cool: 'slow', label: '高温还原焰 ≥1280°C · 缓冷养斑' },
+    },
   ];
 
   // === v4.0 Signature Original Campaign: 5-Chapter Lost Porcelain Archaeological Archives ===
@@ -3351,6 +3503,8 @@ CA.Geometry = (() => {
       this.wobbleAmp = 0.0;
       this.collapsed = false;
       this.easyMode = true;
+      this.magneticSnap = true;
+      this.snapPresetKey = null;
       this.undoStack = [];
       this.targetVolume = 0;
       this.loadPreset('cylinder', false);
@@ -3934,10 +4088,24 @@ CA.Geometry = (() => {
 
       const tmp = new Float32Array(this.radii);
       const smoothGain = this.easyMode ? 0.24 : 0.12;
+      const snapDef = (this.magneticSnap && this.snapPresetKey && PRESETS[this.snapPresetKey]) ? PRESETS[this.snapPresetKey] : null;
       for (let i = 1; i < n - 1; i++) {
         const t = i / (n - 1);
-        const w = Math.exp(-Math.pow(t - vCenter, 2) * inv2) * smoothGain;
-        this.radii[i] = lerp(tmp[i], 0.25 * tmp[i - 1] + 0.5 * tmp[i] + 0.25 * tmp[i + 1], w);
+        const brushW = Math.exp(-Math.pow(t - vCenter, 2) * inv2);
+        const w = brushW * smoothGain;
+        let rVal = lerp(tmp[i], 0.25 * tmp[i - 1] + 0.5 * tmp[i] + 0.25 * tmp[i + 1], w);
+        if (snapDef && brushW > 0.16) {
+          const targetR = snapDef.fn(t);
+          const diff = Math.abs(rVal - targetR);
+          if (diff < 0.095) {
+            const pull = (1 - diff / 0.095) * 0.22 * brushW;
+            rVal = lerp(rVal, targetR, pull);
+          }
+        }
+        this.radii[i] = rVal;
+      }
+      if (snapDef && Math.abs(this.height - snapDef.height) < 0.18) {
+        this.height = lerp(this.height, snapDef.height, 0.14);
       }
 
       this._enforceVolumeConservation();
@@ -5080,8 +5248,8 @@ void main() {
     }
   }
 
-  float innerAO = mix(1.0, 0.34 + 0.66 * pow(1.0 - vSurf.y, 1.25), vSurf.x);
-  float footAO = mix(0.84, 1.0, smoothstep(0.0, 0.18, vLocalPos.y));
+  float innerAO = mix(1.0, 0.42 + 0.58 * pow(1.0 - vSurf.y, 1.20), vSurf.x);
+  float footAO = mix(0.89, 1.0, smoothstep(0.0, 0.16, vLocalPos.y));
   float ao = innerAO * footAO;
 
   vec3 lights[3]; vec3 lcols[3];
@@ -5117,10 +5285,14 @@ void main() {
              + evalMuseumSoftbox(R, roughness, uLightPreset) * F * mix(0.28, 1.12, metallic) * (0.5 + 0.5 * ao);
 
   if (coat > 0.02) {
-    color += evalMuseumSoftbox(R, 0.08, uLightPreset) * (0.035 + 0.965 * pow(1.0 - NoV, 4.5)) * coat * 0.60 * (0.5 + 0.5 * ao);
+    color += evalMuseumSoftbox(R, 0.068, uLightPreset) * (0.04 + 0.96 * pow(1.0 - NoV, 4.3)) * coat * 0.66 * (0.55 + 0.45 * ao);
   }
-  if (jadeSSS > 0.2 && glazeBlend > 0.5 && uFired > 0.5) {
-    color += baseColor * pow(1.0 - NoV, 3.0) * (1.0 - vSurf.x) * (1.0 - vSurf.z) * jadeSSS * 0.22;
+  if (jadeSSS > 0.16 && glazeBlend > 0.5 && uFired > 0.5) {
+    // Warm translucent Song-jade subsurface scattering & thin-rim backscatter
+    float rimGlow = pow(1.0 - NoV, 2.55);
+    float thinRim = smoothstep(0.62, 1.0, vUv.y) * 0.38 + 0.62;
+    vec3 jadeTint = mix(baseColor, baseColor * vec3(1.04, 1.07, 1.03) + vec3(0.02, 0.03, 0.025), 0.5);
+    color += jadeTint * rimGlow * thinRim * (1.0 - vSurf.x * 0.45) * (1.0 - vSurf.z) * jadeSSS * 0.32;
   }
 
   // Stage 1 Kintsugi Inspection Fracture Node Beacons (寻裂标记光环)
@@ -8891,6 +9063,8 @@ CA.Engine = (() => {
       this.sculptFeedback = null;
       this._sculptStartHit = null;
       this._paintStartSnapPushed = false;
+      this.paintStampScale = 1.0;
+      this.firingSpeed = 1.0;
       this._pointerDownTime = 0;
       this._sculptStartSnapPushed = false;
       this._pausedHidden = false;
@@ -9962,6 +10136,8 @@ CA.Engine = (() => {
           } else if (this.pointerMode === 'paint' && this._paintStartSnapPushed && (performance.now() - this._pointerDownTime) < 220) {
             this.painter.undo();
             this._paintStartSnapPushed = false;
+      this.paintStampScale = 1.0;
+      this.firingSpeed = 1.0;
             if (this.cb.onPaintChanged) this.cb.onPaintChanged();
           }
           this.sculptFeedback = null;
@@ -9981,6 +10157,8 @@ CA.Engine = (() => {
         this._pointerDownTime = performance.now();
         this._sculptStartSnapPushed = false;
         this._paintStartSnapPushed = false;
+      this.paintStampScale = 1.0;
+      this.firingSpeed = 1.0;
         this.pointerStart = { x: e.clientX, y: e.clientY };
         this.lastPointer = { x: e.clientX, y: e.clientY };
         this.pointerMoved = false;
@@ -10058,7 +10236,7 @@ CA.Engine = (() => {
           this._paintStartSnapPushed = true;
           this.pointerMode = 'paint';
           this.lastPaintUV = { u: hit.u, v: hit.v };
-          this.paintCursor = [hit.u, hit.v, this.paintMode === 'stamp' ? 0.085 : Math.max(0.018, this.paintSize / 512), 1.0];
+          this.paintCursor = [hit.u, hit.v, this.paintMode === 'stamp' ? 0.085 * (this.paintStampScale || 1.0) : Math.max(0.018, this.paintSize / 512), 1.0];
           c.classList.add('painting');
           this._applyPaintAt(hit.u, hit.v, true);
           return;
@@ -10269,7 +10447,7 @@ CA.Engine = (() => {
         if (this.pointerMode === 'paint') {
           const hit = intersectVessel(this._pointerToRay(e.clientX, e.clientY).ray, this.vessel, this.wheelAngle);
           if (hit) {
-            const radV = this.paintMode === 'stamp' ? 0.085 : Math.max(0.018, this.paintSize / 512);
+            const radV = this.paintMode === 'stamp' ? 0.085 * (this.paintStampScale || 1.0) : Math.max(0.018, this.paintSize / 512);
             this.paintCursor = [hit.u, hit.v, radV, 1.0];
             if (this.paintMode !== 'stamp') this._applyPaintAt(hit.u, hit.v, false);
             this.lastPaintUV = { u: hit.u, v: hit.v };
@@ -10430,7 +10608,7 @@ CA.Engine = (() => {
 
       const opts = {
         pigment: this.paintPigment,
-        radiusPx: this.paintSize,
+        radiusPx: this.paintMode === 'stamp' ? Math.round(24 * (this.paintStampScale || 1.0)) : this.paintSize,
         symmetry: this.paintSym,
         erase: this.paintMode === 'erase',
         moisture: this.paintMoisture,
@@ -10563,7 +10741,8 @@ CA.Engine = (() => {
 
     _updateFiring(dt) {
       if (!this.firingActive || !this.kilnSession) { CA.Audio.updateKiln(0); return; }
-      const tick = this.kilnSession.step(dt);
+      const speedMul = Math.max(1.0, this.firingSpeed || 1.0);
+      const tick = this.kilnSession.step(dt * speedMul);
       if (!tick) return;
 
       this.kilnHeat = tick.heat;
@@ -11222,62 +11401,93 @@ CA.Engine = (() => {
       return thumb.toDataURL('image/jpeg', 0.88);
     }
 
-    generateMuseumPoster({ title, glazeName, specs, score, sealText, kilnNote, kintsugiScore = null, customSeal = '天工瓷坊' }) {
-      const pw = 1080, ph = 1350;
+    generateMuseumPoster({
+      title, glazeName, specs, score, sealText, kilnNote,
+      kintsugiScore = null, customSeal = '天工瓷坊',
+      collectorName = '', collectorQuote = '', valuationTaels = null,
+    }) {
+      const pw = 1080, ph = 1440;
       const c = document.createElement('canvas');
       c.width = pw; c.height = ph;
       const ctx = c.getContext('2d');
       const isPaper = this.lightKey === 'morning';
 
-      ctx.fillStyle = isPaper ? '#f3efe6' : '#131518';
+      // Classical Song–Ming Xuan Silk Scroll Background
+      ctx.fillStyle = isPaper ? '#f4efe3' : '#121619';
       ctx.fillRect(0, 0, pw, ph);
 
-      ctx.strokeStyle = isPaper ? 'rgba(36, 32, 27, 0.22)' : 'rgba(200, 168, 112, 0.30)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(38, 38, pw - 76, ph - 76);
+      // Double-Ruled Classical Song-Edition Frame + Corner Fretwork
+      const lineMain = isPaper ? 'rgba(68, 52, 34, 0.30)' : 'rgba(206, 172, 114, 0.36)';
+      const lineSub  = isPaper ? 'rgba(142, 105, 50, 0.16)' : 'rgba(206, 172, 114, 0.16)';
+      ctx.strokeStyle = lineMain; ctx.lineWidth = 2.5;
+      ctx.strokeRect(34, 34, pw - 68, ph - 68);
+      ctx.strokeStyle = lineSub; ctx.lineWidth = 1.2;
+      ctx.strokeRect(43, 43, pw - 86, ph - 86);
+
+      // Four-Corner Classical Brackets
+      ctx.strokeStyle = isPaper ? '#8e6932' : '#cfa96e';
+      ctx.lineWidth = 3;
+      for (const [cx, cy, sx, sy] of [[34,34,1,1],[pw-34,34,-1,1],[34,ph-34,1,-1],[pw-34,ph-34,-1,-1]]) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + sy * 28); ctx.lineTo(cx, cy); ctx.lineTo(cx + sx * 28, cy);
+        ctx.stroke();
+      }
 
       const sw = this.canvas.width, sh = this.canvas.height;
-      const frameW = pw - 112, frameH = 910;
+      const frameW = pw - 116, frameH = 880;
       const scale = Math.max(frameW / sw, frameH / sh);
       const dw = sw * scale, dh = sh * scale;
 
       ctx.save();
-      ctx.beginPath(); ctx.rect(56, 56, frameW, frameH); ctx.clip();
-      ctx.drawImage(this.canvas, 56 + (frameW - dw) / 2, 56 + (frameH - dh) / 2, dw, dh);
-      const grad = ctx.createLinearGradient(0, 810, 0, 966);
-      grad.addColorStop(0, isPaper ? 'rgba(243,239,230,0)' : 'rgba(19,21,24,0)');
-      grad.addColorStop(1, isPaper ? 'rgba(243,239,230,1)' : 'rgba(19,21,24,1)');
+      ctx.beginPath(); ctx.rect(58, 58, frameW, frameH); ctx.clip();
+      ctx.drawImage(this.canvas, 58 + (frameW - dw) / 2, 58 + (frameH - dh) / 2, dw, dh);
+      const grad = ctx.createLinearGradient(0, 780, 0, 938);
+      grad.addColorStop(0, isPaper ? 'rgba(244,239,227,0)' : 'rgba(18,22,25,0)');
+      grad.addColorStop(1, isPaper ? 'rgba(244,239,227,1)' : 'rgba(18,22,25,1)');
       ctx.fillStyle = grad;
-      ctx.fillRect(56, 810, frameW, 156);
+      ctx.fillRect(58, 780, frameW, 158);
       ctx.restore();
 
-      ctx.fillStyle = isPaper ? '#3c6e66' : '#c8a870';
+      const valBadge = valuationTaels ? `   ·   汴京雅集润格 ${valuationTaels} 两` : '';
+      ctx.fillStyle = isPaper ? '#396b62' : '#cfa96e';
       ctx.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('天工瓷坊 · CELADON ATELIER v5.0 典藏图录', 82, 1036);
+      ctx.fillText(`天工瓷坊 · 宋明雅集典藏立轴${valBadge}`, 82, 1004);
 
-      ctx.fillStyle = isPaper ? '#221e19' : '#f2ece0';
+      ctx.fillStyle = isPaper ? '#221c16' : '#f2ece0';
       ctx.font = '700 50px "Songti SC", "SimSun", Georgia, serif';
-      ctx.fillText(title || '素雅瓷瓶', 82, 1112);
+      ctx.fillText(title || '素雅瓷瓶', 82, 1076);
 
-      ctx.fillStyle = isPaper ? '#5e584e' : '#a8a298';
-      ctx.font = '400 23px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(`${glazeName}   |   高 ${specs.heightCm.toFixed(1)} cm · 腹径 ${specs.maxDiaCm.toFixed(1)} cm · 最薄壁 ${specs.minWallMm.toFixed(1)} mm`, 82, 1172);
+      ctx.fillStyle = isPaper ? '#5e564a' : '#aca497';
+      ctx.font = '400 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${glazeName}   |   高 ${specs.heightCm.toFixed(1)} cm · 腹径 ${specs.maxDiaCm.toFixed(1)} cm · 最薄壁 ${specs.minWallMm.toFixed(1)} mm`, 82, 1132);
+
+      if (collectorQuote) {
+        ctx.fillStyle = isPaper ? '#755628' : '#d5b37c';
+        ctx.font = '400 20px "Songti SC", "SimSun", serif';
+        const colLine = `${collectorName ? collectorName + '题跋：' : ''}${collectorQuote}`.slice(0, 40);
+        ctx.fillText(colLine, 82, 1182);
+      }
 
       const dateStr = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
       const kStr = kintsugiScore != null ? ` · 金缮 ${kintsugiScore}分` : '';
-      ctx.fillStyle = isPaper ? '#7d766b' : '#7b766d';
-      ctx.font = '400 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(`${kilnNote || '正烧成器'}   |   总评 ${score}分${kStr}   |   底款：${customSeal}   |   ${dateStr}`, 82, 1230);
+      ctx.fillStyle = isPaper ? '#7a7266' : '#857e73';
+      ctx.font = '400 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`${kilnNote || '正烧成器'}   |   总评 ${score}分${kStr}   |   底款：${customSeal}   |   ${dateStr}`, 82, 1236);
 
+      ctx.fillStyle = isPaper ? 'rgba(57, 107, 98, 0.72)' : 'rgba(114, 179, 167, 0.75)';
+      ctx.font = '500 17px ui-monospace, Consolas, monospace';
+      ctx.fillText('在线赏玩工坊 · z2812100.github.io/celadon-atelier', 82, 1366);
+
+      // Cinnabar Appraisal Seal
       ctx.save();
-      ctx.translate(928, 1138);
-      ctx.rotate(-0.06);
-      ctx.fillStyle = 'rgba(166, 50, 38, 0.12)';
-      ctx.strokeStyle = '#a63226';
+      ctx.translate(932, 1084);
+      ctx.rotate(-0.05);
+      ctx.fillStyle = 'rgba(168, 50, 37, 0.12)';
+      ctx.strokeStyle = '#a83225';
       ctx.lineWidth = 4;
       ctx.fillRect(-52, -52, 104, 104);
       ctx.strokeRect(-52, -52, 104, 104);
-      ctx.fillStyle = '#a63226';
+      ctx.fillStyle = '#a83225';
       ctx.font = '700 31px "Songti SC", "SimSun", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -11286,9 +11496,10 @@ CA.Engine = (() => {
       ctx.fillText(lines[1] || '雅器', 0, 21);
       ctx.restore();
 
+      // Reign / Studio Bottom 4-Char Seal
       const mark = (customSeal || '天工瓷坊').slice(0, 4).padEnd(4, '制');
       ctx.save();
-      ctx.translate(812, 1138);
+      ctx.translate(932, 1336);
       ctx.strokeStyle = isPaper ? '#2a4a82' : '#7ca4e6';
       ctx.lineWidth = 2;
       ctx.strokeRect(-32, -32, 64, 64);
@@ -11450,6 +11661,7 @@ CA.Engine = (() => {
     unlockedTraits: new Set(savedProfile.unlockedTraits || []),
     dailyClearedDates: new Set(savedProfile.dailyClearedDates || []),
     rewardedFireIds: new Set(savedProfile.rewardedFireIds || []),
+    soldFireIds: new Set(savedProfile.soldFireIds || []),
     xp: savedProfile.xp || 0,
     totalFired: savedProfile.totalFired || 0,
     customSeal: savedProfile.customSeal || '天工瓷坊',
@@ -11490,6 +11702,7 @@ CA.Engine = (() => {
       unlockedTraits: Array.from(state.unlockedTraits),
       dailyClearedDates: Array.from(state.dailyClearedDates),
       rewardedFireIds: Array.from(state.rewardedFireIds),
+      soldFireIds: Array.from(state.soldFireIds),
       customSeal: state.customSeal,
       totalFired: state.totalFired,
       exhibitionMeta: state.exhibitionMeta,
@@ -11672,10 +11885,20 @@ CA.Engine = (() => {
     syncPartParamsUI();
   }
 
+  function syncMagneticSnap() {
+    const m = getActiveDecree();
+    const ghostOn = $('toggleGhost') ? $('toggleGhost').checked : true;
+    const snapOn = $('chkMagneticSnap') ? $('chkMagneticSnap').checked : true;
+    if ($('magneticSnapRow')) $('magneticSnapRow').classList.toggle('hidden', !m);
+    vessel.magneticSnap = !!(m && ghostOn && snapOn);
+    vessel.snapPresetKey = (m && ghostOn && snapOn) ? m.preset : null;
+  }
+
   function refreshGhostForDecree(m) {
     if (!engine || !m) return;
     const yOff = m.requiredAttachment === 'tripod' ? 0.34 : vessel.getBaseYOffset();
     engine.setGhostPreset(m.preset, m.isArchive ? m.sherdBands : null, yOff);
+    syncMagneticSnap();
   }
 
   function populateGlazeControls() {
@@ -11736,7 +11959,7 @@ CA.Engine = (() => {
     document.querySelectorAll('[data-paint-mode]').forEach((b) => {
       b.classList.toggle('active', b.dataset.paintMode === mode);
     });
-    $('stampPicker').classList.toggle('hidden', mode !== 'stamp');
+    if ($('stampScaleRow')) $('stampScaleRow').classList.toggle('hidden', mode !== 'stamp');
     if (mode === 'band') {
       engine.glazeSpinning = true;
       $('btnToggleSpinGlaze').textContent = '暂停转盘';
@@ -11785,30 +12008,49 @@ CA.Engine = (() => {
     document.querySelectorAll('#mobileSheetTabs [data-mob-tab]').forEach((b) => {
       b.classList.toggle('active', b.dataset.mobTab === tab);
     });
+    if (tab === 'collapse') {
+      if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = '已收起 ▴';
+    } else {
+      const curH = document.documentElement.style.getPropertyValue('--mob-panel-h');
+      if (!curH || parseFloat(curH) < 16) {
+        document.documentElement.style.setProperty('--mob-panel-h', '33dvh');
+      }
+      const hNum = parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h')) || 33;
+      if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = hNum >= 46 ? '展开 ▾' : '半屏 ▴▾';
+    }
     if (tab === 'info') {
       const dot = $('mobInfoDot');
       if (dot) dot.classList.add('hidden');
     }
-    if (engine) setTimeout(() => engine.resize(), 40);
+    if (engine) setTimeout(() => { engine.resize(); renderSculptGuideOverlay(null); }, 40);
+  }
+
+  function syncFastFireUI() {
+    const firing = !!(engine && engine.firingActive);
+    const fast = !!(engine && engine.firingSpeed > 1.2);
+    if ($('btnFastFire')) {
+      $('btnFastFire').classList.toggle('hidden', !firing);
+      $('btnFastFire').classList.toggle('active', fast);
+      $('btnFastFire').querySelector('span').textContent = fast ? '⏩ 快进中 2.6×' : '⏩ 2.6× 快进';
+    }
+    if ($('btnFastFirePanel')) {
+      $('btnFastFirePanel').classList.toggle('hidden', !firing);
+      $('btnFastFirePanel').classList.toggle('active', fast);
+      $('btnFastFirePanel').textContent = fast ? '⏩ 2.6× 中' : '⏩ 快进';
+    }
   }
 
   function syncOrbitLockUI() {
     const locked = !!(engine && engine.touchOrbitLock);
     const show = (!engine || engine.viewMode === 'workshop') && (state.stage === 'sculpt' || state.stage === 'glaze');
-    const actionLabel = state.stage === 'glaze' ? '🖌 彩绘中' : '🖌 塑形中';
-    const text = locked ? '🖐 旋转中' : actionLabel;
+    const actionLabel = state.stage === 'glaze' ? '🖌 彩绘' : '🖌 塑形';
+    const text = locked ? '🖐 旋转' : actionLabel;
     if ($('orbitToggleLabel')) $('orbitToggleLabel').textContent = text;
     if ($('btnOrbitToggle')) {
       $('btnOrbitToggle').classList.toggle('hidden', !show);
       $('btnOrbitToggle').classList.toggle('orbit-locked', locked);
     }
     if ($('btnRotate90')) $('btnRotate90').classList.toggle('hidden', !show);
-    if ($('btnMobOrbitToggle')) {
-      $('btnMobOrbitToggle').textContent = text;
-      $('btnMobOrbitToggle').classList.toggle('hidden', !show);
-      $('btnMobOrbitToggle').classList.toggle('orbit-locked', locked);
-    }
-    if ($('btnMobRotate90')) $('btnMobRotate90').classList.toggle('hidden', !show);
   }
 
   function setEasyMode(on, showMsg = true) {
@@ -11985,6 +12227,7 @@ CA.Engine = (() => {
     if ($('btnMobBellows')) $('btnMobBellows').classList.toggle('hidden', !showFireBellows);
     syncOrbitLockUI();
     syncTurntableUI();
+    syncFastFireUI();
     renderSculptGuideOverlay(null);
   }
 
@@ -12053,7 +12296,7 @@ CA.Engine = (() => {
       lastT = now;
       const opts = {
         pigment: engine.paintPigment,
-        radiusPx: engine.paintSize,
+        radiusPx: engine.paintMode === 'stamp' ? Math.round(24 * (engine.paintStampScale || 1.0)) : engine.paintSize,
         symmetry: engine.paintSym,
         erase: engine.paintMode === 'erase',
         moisture: engine.paintMoisture,
@@ -12774,6 +13017,7 @@ CA.Engine = (() => {
     $('btnNextMission').textContent = mode === 'archive' ? '下一章节' : '下一委托';
 
     engine.showGhost = isDecree && $('toggleGhost').checked;
+    syncMagneticSnap();
 
     if (mode === 'free') {
       if (state.glazeKey === 'none') selectGlaze('white', false);
@@ -13087,6 +13331,61 @@ CA.Engine = (() => {
     if (hasTp) $('scoreTeapot').textContent = ap.teapotScore;
 
     $('appraisalComment').textContent = ap.comment;
+    renderCollectorOfferUI(ap, res);
+  }
+
+  // === v6.0 BIANJING LITERATI COLLECTOR VALUATION & ART MARKET («汴京雅集 · 藏家品题») ===
+  function evaluateCollectorOffer(ap, res) {
+    const g = GLAZES.find((x) => x.id === state.glazeKey) || GLAZES[0];
+    const hasKs = ap.kintsugiScore != null && ap.kintsugiScore >= 60;
+    const isTea = vessel.attachment === 'teapot' || vessel.classifyShapeName().includes('盏');
+    const isQinghua = state.telemetry.cobaltCov > 0.025 || state.telemetry.goldCov > 0.015;
+
+    let name = '博古斋主 · 赵明诚';
+    if (hasKs) name = '西湖金缮名家 · 沈石田';
+    else if (isTea) name = '江南茶寮 · 陆羽后人';
+    else if (isQinghua) name = '景德御窑司 · 唐督陶';
+
+    const scoreBase = Math.max(42, ap.total || 68);
+    let taels = Math.round(Math.pow((scoreBase - 35) / 10, 2.25) * 7.5 + 14);
+    if (res && res.traitId) taels += 36;
+    if (hasKs && ap.kintsugiScore >= 80) taels += 58;
+    if (ap.teapotScore != null && ap.teapotScore >= 82) taels += 52;
+    if (chronicle.active && chronicle.year >= 100) taels = Math.round(taels * (1 + Math.min(0.85, chronicle.year / 900)));
+    if (scoreBase < 65) taels = Math.max(12, Math.round(taels * 0.48));
+
+    const bonusXp = Math.max(25, Math.min(165, Math.round(taels * 0.36 + scoreBase * 0.35)));
+    const traitPhrase = res && res.kilnTrait ? `兼得「${res.kilnTrait}」窑火妙相` : `施「${g.name}」温润生光`;
+
+    let quote = '';
+    if (scoreBase >= 90) {
+      quote = `「此器骨肉停匀，${traitPhrase}，置诸书斋晴窗之下，如对宋明古贤，愿奉纹银 ${taels} 两求藏！」`;
+    } else if (scoreBase >= 78) {
+      quote = `「法度端凝，${traitPhrase}，雅集诸友皆称上品，可定润格纹银 ${taels} 两。」`;
+    } else if (scoreBase >= 65) {
+      quote = `「胎釉朴雅自具手泽，${traitPhrase}，宜入茶席清供，估值纹银 ${taels} 两。」`;
+    } else {
+      quote = `「窑火未臻纯熟，然手工痕迹率真，聊奉润笔纹银 ${taels} 两以资再炼。」`;
+    }
+
+    return { name, taels, bonusXp, quote };
+  }
+
+  function renderCollectorOfferUI(ap, res) {
+    if (!$('collectorMarketBox')) return;
+    const offer = evaluateCollectorOffer(ap, res);
+    state.lastCollectorOffer = offer;
+    if ($('collectorNameTag')) $('collectorNameTag').textContent = `汴京雅集 · ${offer.name}`;
+    if ($('collectorValuation')) $('collectorValuation').textContent = `润格 ${offer.taels} 两`;
+    if ($('collectorQuote')) $('collectorQuote').textContent = offer.quote;
+
+    const fireId = res && res.fireId ? res.fireId : null;
+    const sold = !!(fireId && state.soldFireIds.has(fireId));
+    const btn = $('btnSellCollector');
+    if (btn) {
+      btn.disabled = !res || sold;
+      btn.textContent = sold ? `已雅集结缘 (+${offer.bonusXp} 匠历)` : `雅集结缘 (+${offer.bonusXp} 匠历)`;
+    }
   }
 
   function evaluateAndRenderAppraisal() {
@@ -13246,6 +13545,7 @@ CA.Engine = (() => {
     const seedCfg = Number.isFinite(rawSeed) ? rawSeed : undefined;
 
     engine.manualFire = state.manualFire;
+    engine.firingSpeed = 1.0;
     engine.startKilnFiring(
       {
         targetTemp: state.kilnTargetTemp,
@@ -13267,6 +13567,8 @@ CA.Engine = (() => {
       },
       (result) => {
         state.hasFired = true;
+        engine.firingSpeed = 1.0;
+        syncFastFireUI();
         state.firingResult = result;
         state.totalFired += 1;
         state.xp += 20;
@@ -13983,8 +14285,17 @@ CA.Engine = (() => {
         $('stampPicker').querySelectorAll('[data-stamp]').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         engine.paintStamp = btn.dataset.stamp;
+        if (engine.paintMode !== 'stamp') setPaintMode('stamp');
+        CA.Audio.playChime(3, 0.045);
       });
     });
+    if ($('stampScale')) {
+      $('stampScale').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value) || 1.0;
+        engine.paintStampScale = v;
+        if ($('stampScaleVal')) $('stampScaleVal').textContent = `${v.toFixed(2)}×`;
+      });
+    }
     $('paintSize').addEventListener('input', (e) => {
       const v = parseInt(e.target.value, 10);
       engine.paintSize = v;
@@ -14231,10 +14542,12 @@ CA.Engine = (() => {
       const ap = state.lastAppraisal || { total: 80, sealText: '天工\n雅器' };
       const res = state.firingResult;
       const kilnNote = res ? `${res.targetTemp}°C ${res.atmosphere === 'reduction' ? '还原焰' : '氧化焰'} · ${res.kilnTrait}` : '素坯记录';
+      const offer = state.lastCollectorOffer || evaluateCollectorOffer(ap, res);
       const url = engine.generateMuseumPoster({
         title, glazeName: g.name, specs: vessel.getSpecsCm(),
         score: ap.total, sealText: ap.sealText, kilnNote,
         kintsugiScore: ap.kintsugiScore, customSeal: state.customSeal,
+        collectorName: offer.name, collectorQuote: offer.quote, valuationTaels: offer.taels,
       });
       downloadDataUrl(url, `${title}-图录.png`);
       CA.Audio.playChime(5, 0.06);
@@ -14329,7 +14642,146 @@ CA.Engine = (() => {
 
     $('toggleGhost').addEventListener('change', (e) => {
       engine.showGhost = (state.mode === 'archive' || state.mode === 'commission' || state.mode === 'daily') && e.target.checked;
+      syncMagneticSnap();
     });
+    if ($('chkMagneticSnap')) {
+      $('chkMagneticSnap').addEventListener('change', () => {
+        syncMagneticSnap();
+        showToast($('chkMagneticSnap').checked ? '已开启「金线轻吸附」：拉坯接近目标轮廓时自动柔顺贴合' : '已关闭金线吸附，进入纯徒手塑形', 2200);
+      });
+    }
+    const toggleFastFire = () => {
+      if (!engine || !engine.firingActive) return;
+      engine.firingSpeed = engine.firingSpeed > 1.2 ? 1.0 : 2.6;
+      syncFastFireUI();
+      showToast(engine.firingSpeed > 1.2 ? '窑火已切至 2.6× 加速快进' : '窑火已恢复 1.0× 常速观火', 1600);
+    };
+    if ($('btnFastFire')) $('btnFastFire').addEventListener('click', toggleFastFire);
+    if ($('btnFastFirePanel')) $('btnFastFirePanel').addEventListener('click', toggleFastFire);
+
+    // Topbar Curatorial Utility Box (雅集匣) Popover
+    if ($('btnMoreMenu') && $('moreMenuPopover')) {
+      const closeMore = () => {
+        $('moreMenuPopover').classList.add('hidden');
+        $('btnMoreMenu').classList.remove('open');
+        $('btnMoreMenu').setAttribute('aria-expanded', 'false');
+      };
+      $('btnMoreMenu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = $('moreMenuPopover').classList.contains('hidden');
+        $('moreMenuPopover').classList.toggle('hidden', !willOpen);
+        $('btnMoreMenu').classList.toggle('open', willOpen);
+        $('btnMoreMenu').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      ['btnOpenSherdLab', 'btnCompendium', 'btnOnboarding', 'btnInstallPwa'].forEach((id) => {
+        if ($(id)) $(id).addEventListener('click', closeMore);
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!$('moreMenuPopover').classList.contains('hidden') && !$('moreMenuWrap').contains(e.target)) {
+          closeMore();
+        }
+      });
+    }
+
+    // Bianjing Collector Market Actions
+    if ($('btnSellCollector')) {
+      $('btnSellCollector').addEventListener('click', () => {
+        const res = state.firingResult;
+        if (!res) return;
+        const fid = res.fireId || `fire_${Date.now()}`;
+        res.fireId = fid;
+        if (state.soldFireIds.has(fid)) return;
+        const offer = state.lastCollectorOffer || evaluateCollectorOffer(state.lastAppraisal || { total: 80 }, res);
+        state.soldFireIds.add(fid);
+        const prevRank = getCraftsmanRank(state.xp).name;
+        state.xp += offer.bonusXp;
+        persistProfile();
+        const newRank = getCraftsmanRank(state.xp).name;
+        renderCollectorOfferUI(state.lastAppraisal || { total: 80 }, res);
+        CA.Audio.playSealChord();
+        const promo = newRank !== prevRank ? ` · 晋升「${newRank}」！` : '';
+        showToast(`已与「${offer.name}」雅集结缘（润格 ${offer.taels} 两），获 +${offer.bonusXp} 匠历${promo}`, 3600);
+      });
+    }
+    if ($('btnQuickSaveMuseum')) {
+      $('btnQuickSaveMuseum').addEventListener('click', () => $('btnSaveShelf').click());
+    }
+
+    // Draggable 3-Snap Mobile Bottom Sheet Handle
+    if ($('sheetDragHandle')) {
+      const handle = $('sheetDragHandle');
+      let dragStartY = 0, startVh = 33, dragging = false, moved = false;
+      const snaps = [0, 33, 56];
+      handle.addEventListener('pointerdown', (e) => {
+        dragging = true; moved = false;
+        dragStartY = e.clientY;
+        const isCollapsed = document.body.classList.contains('mob-tab-collapse');
+        const curProp = parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h'));
+        startVh = isCollapsed ? 0 : (Number.isFinite(curProp) ? curProp : 33);
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dy = dragStartY - e.clientY;
+        if (Math.abs(dy) > 5) moved = true;
+        if (!moved) return;
+        const dVh = (dy / Math.max(320, window.innerHeight)) * 100;
+        const nextVh = Math.max(0, Math.min(62, startVh + dVh));
+        if (nextVh < 10) {
+          document.body.classList.remove('mob-tab-tools', 'mob-tab-info');
+          document.body.classList.add('mob-tab-collapse');
+          if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = '已收起 ▴';
+        } else {
+          if (document.body.classList.contains('mob-tab-collapse')) {
+            document.body.classList.remove('mob-tab-collapse');
+            const activeTab = document.querySelector('#mobileSheetTabs .mob-tab.active')?.dataset.mobTab;
+            document.body.classList.add(activeTab === 'info' ? 'mob-tab-info' : 'mob-tab-tools');
+          }
+          document.documentElement.style.setProperty('--mob-panel-h', `${nextVh.toFixed(1)}dvh`);
+          if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = `${Math.round(nextVh)}%`;
+        }
+        if (engine) engine.resize();
+      });
+      const finishDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          // Tap cycles: 33dvh -> 56dvh -> collapsed(0) -> 33dvh
+          const isCollapsed = document.body.classList.contains('mob-tab-collapse');
+          const cur = isCollapsed ? 0 : (parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h')) || 33);
+          if (isCollapsed) {
+            document.documentElement.style.setProperty('--mob-panel-h', '33dvh');
+            setMobileTab('tools');
+          } else if (cur < 45) {
+            document.documentElement.style.setProperty('--mob-panel-h', '56dvh');
+            if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = '展开 ▾';
+            if (engine) setTimeout(() => { engine.resize(); renderSculptGuideOverlay(null); }, 30);
+          } else {
+            setMobileTab('collapse');
+          }
+          return;
+        }
+        const isCollapsed = document.body.classList.contains('mob-tab-collapse');
+        const cur = isCollapsed ? 0 : (parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h')) || 33);
+        let best = snaps[0];
+        for (const s of snaps) if (Math.abs(s - cur) < Math.abs(best - cur)) best = s;
+        if (best === 0) {
+          setMobileTab('collapse');
+        } else {
+          document.documentElement.style.setProperty('--mob-panel-h', `${best}dvh`);
+          if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = best >= 46 ? '展开 ▾' : '半屏 ▴▾';
+          document.querySelectorAll('#mobileSheetTabs [data-mob-tab]').forEach((b) => {
+            if (b.dataset.mobTab === 'collapse') b.classList.remove('active');
+          });
+          if (!document.querySelector('#mobileSheetTabs .mob-tab.active')) {
+            document.querySelector('#mobileSheetTabs [data-mob-tab="tools"]')?.classList.add('active');
+          }
+          if (engine) setTimeout(() => { engine.resize(); renderSculptGuideOverlay(null); }, 30);
+        }
+      };
+      handle.addEventListener('pointerup', finishDrag);
+      handle.addEventListener('pointercancel', finishDrag);
+    }
     $('btnPrevMission').addEventListener('click', () => {
       if (state.mode === 'archive') loadArchiveChapter(state.archiveIdx - 1);
       else loadCommission(state.missionIdx - 1);

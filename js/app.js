@@ -66,6 +66,7 @@
     unlockedTraits: new Set(savedProfile.unlockedTraits || []),
     dailyClearedDates: new Set(savedProfile.dailyClearedDates || []),
     rewardedFireIds: new Set(savedProfile.rewardedFireIds || []),
+    soldFireIds: new Set(savedProfile.soldFireIds || []),
     xp: savedProfile.xp || 0,
     totalFired: savedProfile.totalFired || 0,
     customSeal: savedProfile.customSeal || '天工瓷坊',
@@ -106,6 +107,7 @@
       unlockedTraits: Array.from(state.unlockedTraits),
       dailyClearedDates: Array.from(state.dailyClearedDates),
       rewardedFireIds: Array.from(state.rewardedFireIds),
+      soldFireIds: Array.from(state.soldFireIds),
       customSeal: state.customSeal,
       totalFired: state.totalFired,
       exhibitionMeta: state.exhibitionMeta,
@@ -288,10 +290,20 @@
     syncPartParamsUI();
   }
 
+  function syncMagneticSnap() {
+    const m = getActiveDecree();
+    const ghostOn = $('toggleGhost') ? $('toggleGhost').checked : true;
+    const snapOn = $('chkMagneticSnap') ? $('chkMagneticSnap').checked : true;
+    if ($('magneticSnapRow')) $('magneticSnapRow').classList.toggle('hidden', !m);
+    vessel.magneticSnap = !!(m && ghostOn && snapOn);
+    vessel.snapPresetKey = (m && ghostOn && snapOn) ? m.preset : null;
+  }
+
   function refreshGhostForDecree(m) {
     if (!engine || !m) return;
     const yOff = m.requiredAttachment === 'tripod' ? 0.34 : vessel.getBaseYOffset();
     engine.setGhostPreset(m.preset, m.isArchive ? m.sherdBands : null, yOff);
+    syncMagneticSnap();
   }
 
   function populateGlazeControls() {
@@ -352,7 +364,7 @@
     document.querySelectorAll('[data-paint-mode]').forEach((b) => {
       b.classList.toggle('active', b.dataset.paintMode === mode);
     });
-    $('stampPicker').classList.toggle('hidden', mode !== 'stamp');
+    if ($('stampScaleRow')) $('stampScaleRow').classList.toggle('hidden', mode !== 'stamp');
     if (mode === 'band') {
       engine.glazeSpinning = true;
       $('btnToggleSpinGlaze').textContent = '暂停转盘';
@@ -401,30 +413,49 @@
     document.querySelectorAll('#mobileSheetTabs [data-mob-tab]').forEach((b) => {
       b.classList.toggle('active', b.dataset.mobTab === tab);
     });
+    if (tab === 'collapse') {
+      if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = '已收起 ▴';
+    } else {
+      const curH = document.documentElement.style.getPropertyValue('--mob-panel-h');
+      if (!curH || parseFloat(curH) < 16) {
+        document.documentElement.style.setProperty('--mob-panel-h', '33dvh');
+      }
+      const hNum = parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h')) || 33;
+      if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = hNum >= 46 ? '展开 ▾' : '半屏 ▴▾';
+    }
     if (tab === 'info') {
       const dot = $('mobInfoDot');
       if (dot) dot.classList.add('hidden');
     }
-    if (engine) setTimeout(() => engine.resize(), 40);
+    if (engine) setTimeout(() => { engine.resize(); renderSculptGuideOverlay(null); }, 40);
+  }
+
+  function syncFastFireUI() {
+    const firing = !!(engine && engine.firingActive);
+    const fast = !!(engine && engine.firingSpeed > 1.2);
+    if ($('btnFastFire')) {
+      $('btnFastFire').classList.toggle('hidden', !firing);
+      $('btnFastFire').classList.toggle('active', fast);
+      $('btnFastFire').querySelector('span').textContent = fast ? '⏩ 快进中 2.6×' : '⏩ 2.6× 快进';
+    }
+    if ($('btnFastFirePanel')) {
+      $('btnFastFirePanel').classList.toggle('hidden', !firing);
+      $('btnFastFirePanel').classList.toggle('active', fast);
+      $('btnFastFirePanel').textContent = fast ? '⏩ 2.6× 中' : '⏩ 快进';
+    }
   }
 
   function syncOrbitLockUI() {
     const locked = !!(engine && engine.touchOrbitLock);
     const show = (!engine || engine.viewMode === 'workshop') && (state.stage === 'sculpt' || state.stage === 'glaze');
-    const actionLabel = state.stage === 'glaze' ? '🖌 彩绘中' : '🖌 塑形中';
-    const text = locked ? '🖐 旋转中' : actionLabel;
+    const actionLabel = state.stage === 'glaze' ? '🖌 彩绘' : '🖌 塑形';
+    const text = locked ? '🖐 旋转' : actionLabel;
     if ($('orbitToggleLabel')) $('orbitToggleLabel').textContent = text;
     if ($('btnOrbitToggle')) {
       $('btnOrbitToggle').classList.toggle('hidden', !show);
       $('btnOrbitToggle').classList.toggle('orbit-locked', locked);
     }
     if ($('btnRotate90')) $('btnRotate90').classList.toggle('hidden', !show);
-    if ($('btnMobOrbitToggle')) {
-      $('btnMobOrbitToggle').textContent = text;
-      $('btnMobOrbitToggle').classList.toggle('hidden', !show);
-      $('btnMobOrbitToggle').classList.toggle('orbit-locked', locked);
-    }
-    if ($('btnMobRotate90')) $('btnMobRotate90').classList.toggle('hidden', !show);
   }
 
   function setEasyMode(on, showMsg = true) {
@@ -601,6 +632,7 @@
     if ($('btnMobBellows')) $('btnMobBellows').classList.toggle('hidden', !showFireBellows);
     syncOrbitLockUI();
     syncTurntableUI();
+    syncFastFireUI();
     renderSculptGuideOverlay(null);
   }
 
@@ -669,7 +701,7 @@
       lastT = now;
       const opts = {
         pigment: engine.paintPigment,
-        radiusPx: engine.paintSize,
+        radiusPx: engine.paintMode === 'stamp' ? Math.round(24 * (engine.paintStampScale || 1.0)) : engine.paintSize,
         symmetry: engine.paintSym,
         erase: engine.paintMode === 'erase',
         moisture: engine.paintMoisture,
@@ -1390,6 +1422,7 @@
     $('btnNextMission').textContent = mode === 'archive' ? '下一章节' : '下一委托';
 
     engine.showGhost = isDecree && $('toggleGhost').checked;
+    syncMagneticSnap();
 
     if (mode === 'free') {
       if (state.glazeKey === 'none') selectGlaze('white', false);
@@ -1703,6 +1736,61 @@
     if (hasTp) $('scoreTeapot').textContent = ap.teapotScore;
 
     $('appraisalComment').textContent = ap.comment;
+    renderCollectorOfferUI(ap, res);
+  }
+
+  // === v6.0 BIANJING LITERATI COLLECTOR VALUATION & ART MARKET («汴京雅集 · 藏家品题») ===
+  function evaluateCollectorOffer(ap, res) {
+    const g = GLAZES.find((x) => x.id === state.glazeKey) || GLAZES[0];
+    const hasKs = ap.kintsugiScore != null && ap.kintsugiScore >= 60;
+    const isTea = vessel.attachment === 'teapot' || vessel.classifyShapeName().includes('盏');
+    const isQinghua = state.telemetry.cobaltCov > 0.025 || state.telemetry.goldCov > 0.015;
+
+    let name = '博古斋主 · 赵明诚';
+    if (hasKs) name = '西湖金缮名家 · 沈石田';
+    else if (isTea) name = '江南茶寮 · 陆羽后人';
+    else if (isQinghua) name = '景德御窑司 · 唐督陶';
+
+    const scoreBase = Math.max(42, ap.total || 68);
+    let taels = Math.round(Math.pow((scoreBase - 35) / 10, 2.25) * 7.5 + 14);
+    if (res && res.traitId) taels += 36;
+    if (hasKs && ap.kintsugiScore >= 80) taels += 58;
+    if (ap.teapotScore != null && ap.teapotScore >= 82) taels += 52;
+    if (chronicle.active && chronicle.year >= 100) taels = Math.round(taels * (1 + Math.min(0.85, chronicle.year / 900)));
+    if (scoreBase < 65) taels = Math.max(12, Math.round(taels * 0.48));
+
+    const bonusXp = Math.max(25, Math.min(165, Math.round(taels * 0.36 + scoreBase * 0.35)));
+    const traitPhrase = res && res.kilnTrait ? `兼得「${res.kilnTrait}」窑火妙相` : `施「${g.name}」温润生光`;
+
+    let quote = '';
+    if (scoreBase >= 90) {
+      quote = `「此器骨肉停匀，${traitPhrase}，置诸书斋晴窗之下，如对宋明古贤，愿奉纹银 ${taels} 两求藏！」`;
+    } else if (scoreBase >= 78) {
+      quote = `「法度端凝，${traitPhrase}，雅集诸友皆称上品，可定润格纹银 ${taels} 两。」`;
+    } else if (scoreBase >= 65) {
+      quote = `「胎釉朴雅自具手泽，${traitPhrase}，宜入茶席清供，估值纹银 ${taels} 两。」`;
+    } else {
+      quote = `「窑火未臻纯熟，然手工痕迹率真，聊奉润笔纹银 ${taels} 两以资再炼。」`;
+    }
+
+    return { name, taels, bonusXp, quote };
+  }
+
+  function renderCollectorOfferUI(ap, res) {
+    if (!$('collectorMarketBox')) return;
+    const offer = evaluateCollectorOffer(ap, res);
+    state.lastCollectorOffer = offer;
+    if ($('collectorNameTag')) $('collectorNameTag').textContent = `汴京雅集 · ${offer.name}`;
+    if ($('collectorValuation')) $('collectorValuation').textContent = `润格 ${offer.taels} 两`;
+    if ($('collectorQuote')) $('collectorQuote').textContent = offer.quote;
+
+    const fireId = res && res.fireId ? res.fireId : null;
+    const sold = !!(fireId && state.soldFireIds.has(fireId));
+    const btn = $('btnSellCollector');
+    if (btn) {
+      btn.disabled = !res || sold;
+      btn.textContent = sold ? `已雅集结缘 (+${offer.bonusXp} 匠历)` : `雅集结缘 (+${offer.bonusXp} 匠历)`;
+    }
   }
 
   function evaluateAndRenderAppraisal() {
@@ -1862,6 +1950,7 @@
     const seedCfg = Number.isFinite(rawSeed) ? rawSeed : undefined;
 
     engine.manualFire = state.manualFire;
+    engine.firingSpeed = 1.0;
     engine.startKilnFiring(
       {
         targetTemp: state.kilnTargetTemp,
@@ -1883,6 +1972,8 @@
       },
       (result) => {
         state.hasFired = true;
+        engine.firingSpeed = 1.0;
+        syncFastFireUI();
         state.firingResult = result;
         state.totalFired += 1;
         state.xp += 20;
@@ -2599,8 +2690,17 @@
         $('stampPicker').querySelectorAll('[data-stamp]').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         engine.paintStamp = btn.dataset.stamp;
+        if (engine.paintMode !== 'stamp') setPaintMode('stamp');
+        CA.Audio.playChime(3, 0.045);
       });
     });
+    if ($('stampScale')) {
+      $('stampScale').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value) || 1.0;
+        engine.paintStampScale = v;
+        if ($('stampScaleVal')) $('stampScaleVal').textContent = `${v.toFixed(2)}×`;
+      });
+    }
     $('paintSize').addEventListener('input', (e) => {
       const v = parseInt(e.target.value, 10);
       engine.paintSize = v;
@@ -2847,10 +2947,12 @@
       const ap = state.lastAppraisal || { total: 80, sealText: '天工\n雅器' };
       const res = state.firingResult;
       const kilnNote = res ? `${res.targetTemp}°C ${res.atmosphere === 'reduction' ? '还原焰' : '氧化焰'} · ${res.kilnTrait}` : '素坯记录';
+      const offer = state.lastCollectorOffer || evaluateCollectorOffer(ap, res);
       const url = engine.generateMuseumPoster({
         title, glazeName: g.name, specs: vessel.getSpecsCm(),
         score: ap.total, sealText: ap.sealText, kilnNote,
         kintsugiScore: ap.kintsugiScore, customSeal: state.customSeal,
+        collectorName: offer.name, collectorQuote: offer.quote, valuationTaels: offer.taels,
       });
       downloadDataUrl(url, `${title}-图录.png`);
       CA.Audio.playChime(5, 0.06);
@@ -2945,7 +3047,146 @@
 
     $('toggleGhost').addEventListener('change', (e) => {
       engine.showGhost = (state.mode === 'archive' || state.mode === 'commission' || state.mode === 'daily') && e.target.checked;
+      syncMagneticSnap();
     });
+    if ($('chkMagneticSnap')) {
+      $('chkMagneticSnap').addEventListener('change', () => {
+        syncMagneticSnap();
+        showToast($('chkMagneticSnap').checked ? '已开启「金线轻吸附」：拉坯接近目标轮廓时自动柔顺贴合' : '已关闭金线吸附，进入纯徒手塑形', 2200);
+      });
+    }
+    const toggleFastFire = () => {
+      if (!engine || !engine.firingActive) return;
+      engine.firingSpeed = engine.firingSpeed > 1.2 ? 1.0 : 2.6;
+      syncFastFireUI();
+      showToast(engine.firingSpeed > 1.2 ? '窑火已切至 2.6× 加速快进' : '窑火已恢复 1.0× 常速观火', 1600);
+    };
+    if ($('btnFastFire')) $('btnFastFire').addEventListener('click', toggleFastFire);
+    if ($('btnFastFirePanel')) $('btnFastFirePanel').addEventListener('click', toggleFastFire);
+
+    // Topbar Curatorial Utility Box (雅集匣) Popover
+    if ($('btnMoreMenu') && $('moreMenuPopover')) {
+      const closeMore = () => {
+        $('moreMenuPopover').classList.add('hidden');
+        $('btnMoreMenu').classList.remove('open');
+        $('btnMoreMenu').setAttribute('aria-expanded', 'false');
+      };
+      $('btnMoreMenu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = $('moreMenuPopover').classList.contains('hidden');
+        $('moreMenuPopover').classList.toggle('hidden', !willOpen);
+        $('btnMoreMenu').classList.toggle('open', willOpen);
+        $('btnMoreMenu').setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      ['btnOpenSherdLab', 'btnCompendium', 'btnOnboarding', 'btnInstallPwa'].forEach((id) => {
+        if ($(id)) $(id).addEventListener('click', closeMore);
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!$('moreMenuPopover').classList.contains('hidden') && !$('moreMenuWrap').contains(e.target)) {
+          closeMore();
+        }
+      });
+    }
+
+    // Bianjing Collector Market Actions
+    if ($('btnSellCollector')) {
+      $('btnSellCollector').addEventListener('click', () => {
+        const res = state.firingResult;
+        if (!res) return;
+        const fid = res.fireId || `fire_${Date.now()}`;
+        res.fireId = fid;
+        if (state.soldFireIds.has(fid)) return;
+        const offer = state.lastCollectorOffer || evaluateCollectorOffer(state.lastAppraisal || { total: 80 }, res);
+        state.soldFireIds.add(fid);
+        const prevRank = getCraftsmanRank(state.xp).name;
+        state.xp += offer.bonusXp;
+        persistProfile();
+        const newRank = getCraftsmanRank(state.xp).name;
+        renderCollectorOfferUI(state.lastAppraisal || { total: 80 }, res);
+        CA.Audio.playSealChord();
+        const promo = newRank !== prevRank ? ` · 晋升「${newRank}」！` : '';
+        showToast(`已与「${offer.name}」雅集结缘（润格 ${offer.taels} 两），获 +${offer.bonusXp} 匠历${promo}`, 3600);
+      });
+    }
+    if ($('btnQuickSaveMuseum')) {
+      $('btnQuickSaveMuseum').addEventListener('click', () => $('btnSaveShelf').click());
+    }
+
+    // Draggable 3-Snap Mobile Bottom Sheet Handle
+    if ($('sheetDragHandle')) {
+      const handle = $('sheetDragHandle');
+      let dragStartY = 0, startVh = 33, dragging = false, moved = false;
+      const snaps = [0, 33, 56];
+      handle.addEventListener('pointerdown', (e) => {
+        dragging = true; moved = false;
+        dragStartY = e.clientY;
+        const isCollapsed = document.body.classList.contains('mob-tab-collapse');
+        const curProp = parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h'));
+        startVh = isCollapsed ? 0 : (Number.isFinite(curProp) ? curProp : 33);
+        try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dy = dragStartY - e.clientY;
+        if (Math.abs(dy) > 5) moved = true;
+        if (!moved) return;
+        const dVh = (dy / Math.max(320, window.innerHeight)) * 100;
+        const nextVh = Math.max(0, Math.min(62, startVh + dVh));
+        if (nextVh < 10) {
+          document.body.classList.remove('mob-tab-tools', 'mob-tab-info');
+          document.body.classList.add('mob-tab-collapse');
+          if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = '已收起 ▴';
+        } else {
+          if (document.body.classList.contains('mob-tab-collapse')) {
+            document.body.classList.remove('mob-tab-collapse');
+            const activeTab = document.querySelector('#mobileSheetTabs .mob-tab.active')?.dataset.mobTab;
+            document.body.classList.add(activeTab === 'info' ? 'mob-tab-info' : 'mob-tab-tools');
+          }
+          document.documentElement.style.setProperty('--mob-panel-h', `${nextVh.toFixed(1)}dvh`);
+          if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = `${Math.round(nextVh)}%`;
+        }
+        if (engine) engine.resize();
+      });
+      const finishDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          // Tap cycles: 33dvh -> 56dvh -> collapsed(0) -> 33dvh
+          const isCollapsed = document.body.classList.contains('mob-tab-collapse');
+          const cur = isCollapsed ? 0 : (parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h')) || 33);
+          if (isCollapsed) {
+            document.documentElement.style.setProperty('--mob-panel-h', '33dvh');
+            setMobileTab('tools');
+          } else if (cur < 45) {
+            document.documentElement.style.setProperty('--mob-panel-h', '56dvh');
+            if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = '展开 ▾';
+            if (engine) setTimeout(() => { engine.resize(); renderSculptGuideOverlay(null); }, 30);
+          } else {
+            setMobileTab('collapse');
+          }
+          return;
+        }
+        const isCollapsed = document.body.classList.contains('mob-tab-collapse');
+        const cur = isCollapsed ? 0 : (parseFloat(document.documentElement.style.getPropertyValue('--mob-panel-h')) || 33);
+        let best = snaps[0];
+        for (const s of snaps) if (Math.abs(s - cur) < Math.abs(best - cur)) best = s;
+        if (best === 0) {
+          setMobileTab('collapse');
+        } else {
+          document.documentElement.style.setProperty('--mob-panel-h', `${best}dvh`);
+          if ($('sheetSnapBadge')) $('sheetSnapBadge').textContent = best >= 46 ? '展开 ▾' : '半屏 ▴▾';
+          document.querySelectorAll('#mobileSheetTabs [data-mob-tab]').forEach((b) => {
+            if (b.dataset.mobTab === 'collapse') b.classList.remove('active');
+          });
+          if (!document.querySelector('#mobileSheetTabs .mob-tab.active')) {
+            document.querySelector('#mobileSheetTabs [data-mob-tab="tools"]')?.classList.add('active');
+          }
+          if (engine) setTimeout(() => { engine.resize(); renderSculptGuideOverlay(null); }, 30);
+        }
+      };
+      handle.addEventListener('pointerup', finishDrag);
+      handle.addEventListener('pointercancel', finishDrag);
+    }
     $('btnPrevMission').addEventListener('click', () => {
       if (state.mode === 'archive') loadArchiveChapter(state.archiveIdx - 1);
       else loadCommission(state.missionIdx - 1);

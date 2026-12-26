@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>天工瓷坊 · Celadon Atelier v5.5</title>
+  <title>天工瓷坊 · Celadon Atelier v6.0</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="theme-paper mob-tab-tools">
@@ -20,35 +20,35 @@
       <div class="brand">
         <div class="brand-seal" aria-hidden="true">瓷</div>
         <div class="brand-text">
-          <div class="brand-title">天工瓷坊 <span class="brand-sub">CELADON ATELIER v5.0</span></div>
-          <div class="brand-tagline">试壶 · 碎玉 · 窑火 · 百年窑记</div>
+          <div class="brand-title">天工瓷坊 <span class="brand-sub">宋明雅集 · v6.0</span></div>
+          <div class="brand-tagline">拉坯 · 分水 · 窑火 · 汴京鉴藏</div>
         </div>
       </div>
 
       <nav class="stepper" aria-label="制瓷工序">
         <button class="step-btn active" data-stage="sculpt">
           <span class="step-num">壹</span>
-          <span class="step-label">塑形拼壶</span>
+          <span class="step-label">塑形</span>
         </button>
-        <span class="step-sep">/</span>
+        <span class="step-sep">·</span>
         <button class="step-btn" data-stage="glaze">
           <span class="step-num">贰</span>
-          <span class="step-label">笔墨施釉</span>
+          <span class="step-label">施釉</span>
         </button>
-        <span class="step-sep">/</span>
+        <span class="step-sep">·</span>
         <button class="step-btn" data-stage="fire">
           <span class="step-num">叁</span>
-          <span class="step-label">烧成实验</span>
+          <span class="step-label">入窑</span>
         </button>
-        <span class="step-sep">/</span>
+        <span class="step-sep">·</span>
         <button class="step-btn" data-stage="gallery">
           <span class="step-num">肆</span>
-          <span class="step-label">鉴赏传世</span>
+          <span class="step-label">品鉴</span>
         </button>
       </nav>
 
       <div class="header-actions">
-        <button id="btnEasyMode" class="icon-btn easy-on" title="轻松匠人：自动润泥防塌坯、辅助跟烧，适合新手轻松上手；点击可切回拟真物理">
+        <button id="btnEasyMode" class="icon-btn easy-on" title="轻松匠人：自动润泥防塌坯、金线轻吸附、辅助跟烧；点击可切回拟真物理">
           <span>轻松 ✓</span>
         </button>
         <div class="mode-switch" role="group" aria-label="模式切换">
@@ -57,35 +57,44 @@
           <button id="btnModeArchive" class="mode-pill">失传复原</button>
           <button id="btnModeDaily" class="mode-pill">每日特旨</button>
         </div>
-        <button id="btnOpenSherdLab" class="icon-btn sherd-launch-btn" title="进入《碎玉重生》三维碎片考古复原台">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/><line x1="12" y1="2" x2="9" y2="12"/><line x1="9" y1="12" x2="18" y2="21"/><line x1="9" y1="12" x2="2" y2="8.5"/></svg>
-          <span>碎玉重生</span>
-        </button>
-        <button id="btnCompendium" class="icon-btn" title="名窑图鉴与匠师品阶">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span id="rankLabel">图鉴</span>
-          <span id="traitCountBadge" class="badge">0/12</span>
-        </button>
-        <button id="btnTheme" class="icon-btn" title="切换展厅昼夜">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-          <span id="themeLabel">夜展</span>
-        </button>
         <button id="btnShelf" class="icon-btn" title="博古架藏品与私人三维瓷博馆">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
           <span>瓷博馆</span>
           <span id="shelfCount" class="badge">0</span>
         </button>
-        <button id="btnInstallPwa" class="icon-btn hidden" title="安装到手机主屏幕或电脑桌面，离线随时畅玩">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>安装</span>
-        </button>
-        <button id="btnOnboarding" class="icon-btn" title="一分钟快速上手引导">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        </button>
-        <button id="btnSound" class="icon-btn" title="音效开关">
-          <svg id="iconSoundOn" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-          <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
-        </button>
+        <div class="more-menu-wrap" id="moreMenuWrap">
+          <button id="btnMoreMenu" class="icon-btn more-menu-btn" aria-expanded="false" title="雅集百宝箱：碎玉重生、名窑图鉴、昼夜切换、音效与引导">
+            <span>雅集匣 ▾</span>
+          </button>
+          <div id="moreMenuPopover" class="more-menu-popover hidden" role="menu">
+            <button id="btnOpenSherdLab" class="icon-btn sherd-launch-btn menu-item-btn" title="进入《碎玉重生》三维碎片考古复原台">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="12 2 22 8.5 18 21 6 21 2 8.5"/><line x1="12" y1="2" x2="9" y2="12"/><line x1="9" y1="12" x2="18" y2="21"/><line x1="9" y1="12" x2="2" y2="8.5"/></svg>
+              <span>碎玉重生 · 考古复原</span>
+            </button>
+            <button id="btnCompendium" class="icon-btn menu-item-btn" title="名窑图鉴与匠师品阶">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span id="rankLabel">图鉴</span>
+              <span id="traitCountBadge" class="badge">0/12</span>
+            </button>
+            <button id="btnTheme" class="icon-btn menu-item-btn" title="切换展厅昼夜（宣纸素绢 / 松烟墨玉）">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              <span>展厅光色 · <b id="themeLabel">夜展</b></span>
+            </button>
+            <button id="btnSound" class="icon-btn menu-item-btn" title="音效开关">
+              <svg id="iconSoundOn" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+              <span>工坊雅乐与叩瓷音</span>
+            </button>
+            <button id="btnOnboarding" class="icon-btn menu-item-btn" title="一分钟快速上手引导">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>入坊指南 · 一分钟上手</span>
+            </button>
+            <button id="btnInstallPwa" class="icon-btn menu-item-btn hidden" title="安装到手机主屏幕或电脑桌面，离线随时畅玩">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>安装到桌面 / 主屏幕</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -286,13 +295,21 @@
               <button class="chip" data-paint-mode="erase">洗去</button>
             </div>
 
-            <div id="stampPicker" class="stamp-grid hidden">
+            <div class="section-subtitle" style="margin-top:2px">传统纹样直印（点选即可在瓷面一键盖印）</div>
+            <div id="stampPicker" class="stamp-grid">
               <button class="stamp-btn active" data-stamp="lotus">分水莲花</button>
               <button class="stamp-btn" data-stamp="cloud">如意祥云</button>
               <button class="stamp-btn" data-stamp="wave">海水江崖</button>
               <button class="stamp-btn" data-stamp="meander">回纹锦带</button>
               <button class="stamp-btn" data-stamp="bamboo">清风墨竹</button>
               <button class="stamp-btn" data-stamp="plum">折枝寒梅</button>
+            </div>
+            <div id="stampScaleRow" class="stamp-scale-box hidden">
+              <div class="slider-row">
+                <label for="stampScale">印纹尺寸缩放</label>
+                <span id="stampScaleVal" class="mono">1.00×</span>
+              </div>
+              <input id="stampScale" type="range" min="0.55" max="1.45" step="0.05" value="1.00" />
             </div>
           </div>
 
@@ -396,7 +413,10 @@
               按住鼓风添薪（空格）
             </button>
 
-            <button id="btnStartFiring" class="btn-fire full-btn">封窑点火</button>
+            <div class="action-row compact">
+              <button id="btnStartFiring" class="btn-fire full-btn">封窑点火</button>
+              <button id="btnFastFirePanel" class="btn-secondary hidden" title="加速快进烧窑进程 (2.6×)">⏩ 快进</button>
+            </div>
           </div>
         </section>
 
@@ -596,26 +616,23 @@
         <canvas id="loupeCanvas" class="loupe-canvas hidden" width="168" height="168"></canvas>
 
         <div class="viewport-hud-top">
-          <div id="stageHint" class="hud-pill">拖动泥坯塑形 · 空白处旋转视角 · 空格键蘸水润泥</div>
+          <div id="stageHint" class="hud-pill">拖动泥坯贴合目标金线</div>
           <div class="hud-top-right">
+            <button id="btnFastFire" class="hud-pill hud-btn fast-fire-btn hidden" title="切换 2.6× 窑火加速快进">
+              <span>⏩ 2.6× 快进</span>
+            </button>
             <button id="btnToggleSpecialDrawer" class="hud-pill hud-btn hidden" title="展开或收起浮动操作面板">
               <span id="specialDrawerToggleText">收起面板</span>
             </button>
-            <button id="btnOrbitToggle" class="hud-pill hud-btn" title="切换单指/左键：塑形绘画 ↔ 仅旋转视角（防误触）">
-              <span id="orbitToggleLabel">🖌 塑形中</span>
-            </button>
-            <button id="btnRotate90" class="hud-pill hud-btn" title="将器物平滑旋转 90° 查看侧面与背面">
-              <span>⟲ 转90°</span>
-            </button>
             <button id="btnCutaway" class="hud-pill hud-btn" title="实时三维纵剖面，查看动态坯壁与中空壶嘴流道">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 2"/><path d="M12 4C8 4 6 8 6 12s2 8 6 8"/></svg>
-              <span>剖面检视</span>
+              <span class="hud-btn-lbl">剖面</span>
             </button>
             <button id="btnLoupe" class="hud-pill hud-btn" title="2.8× 釉面与金缮光学放大镜">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>放大镜</span>
+              <span class="hud-btn-lbl">放大镜</span>
             </button>
-            <div id="acousticBadge" class="hud-pill hidden">推演器声 <span id="acousticHz" class="mono">496 Hz</span></div>
+            <div id="acousticBadge" class="hud-pill hidden">器声 <span id="acousticHz" class="mono">496 Hz</span></div>
           </div>
         </div>
 
@@ -638,12 +655,10 @@
           </div>
         </div>
 
-        <!-- Mobile Quick Thumb Controls (Orbit/Edit Lock + Rotate 90° + Sculpt Water/Undo + Firing Manual Bellows) -->
+        <!-- Firing Manual Bellows Floating Trigger (Mobile) -->
         <div id="mobileQuickBar" class="mobile-quick-bar">
-          <button id="btnMobOrbitToggle" class="hud-pill hud-btn mob-qbtn">🖌 塑形中</button>
-          <button id="btnMobRotate90" class="hud-pill hud-btn mob-qbtn">⟲ 转90°</button>
-          <button id="btnMobWater" class="hud-pill hud-btn mob-qbtn">蘸水</button>
-          <button id="btnMobUndo" class="hud-pill hud-btn mob-qbtn">撤销</button>
+          <button id="btnMobOrbitToggle" class="hidden" aria-hidden="true"></button>
+          <button id="btnMobRotate90" class="hidden" aria-hidden="true"></button>
           <button id="btnMobBellows" class="btn-bellows mob-bellows-btn hidden">按住鼓风添薪</button>
         </div>
 
@@ -657,11 +672,16 @@
           </div>
         </div>
 
-        <!-- v5.7 360° Thumb Turntable Angle Slider -->
+        <!-- v6.0 Unified Studio Control Capsule (Mode Toggle + 360° Turntable + 90° + Undo) -->
         <div id="turntableBar" class="turntable-bar">
-          <span class="tt-label">⟲ 转盘</span>
+          <button id="btnOrbitToggle" class="tt-pill" title="切换单指/左键：塑形绘画 ↔ 仅旋转视角（防误触）">
+            <span id="orbitToggleLabel">🖌 塑形</span>
+          </button>
           <input id="turntableSlider" type="range" min="-180" max="180" step="1" value="0" aria-label="360度转盘视角" />
-          <button id="btnResetTurntable" class="tt-deg mono" title="点击归正正面视角 (0°)">0°</button>
+          <button id="btnResetTurntable" class="tt-deg mono" title="点击归正正面视角 (0°)">+0°</button>
+          <button id="btnRotate90" class="tt-pill" title="顺时针旋转 90°">⟲90°</button>
+          <button id="btnMobWater" class="tt-pill hidden" title="蘸水润泥">蘸水</button>
+          <button id="btnMobUndo" class="tt-pill" title="撤销上一步">撤销</button>
         </div>
 
         <!-- Single-Vessel Bottom HUD -->
@@ -880,12 +900,18 @@
         <div id="toast" class="toast hidden"></div>
       </section>
 
-      <!-- Mobile Bottom Sheet Tab Switcher (hidden on desktop > 900px) -->
-      <nav id="mobileSheetTabs" class="mobile-sheet-tabs" aria-label="手机面板切换">
-        <button class="mob-tab active" data-mob-tab="tools">工坊工具</button>
-        <button class="mob-tab" data-mob-tab="info">诏书与品鉴 <span id="mobInfoDot" class="mob-dot hidden"></span></button>
-        <button class="mob-tab" data-mob-tab="collapse">收起看瓷</button>
-      </nav>
+      <!-- Mobile Draggable Bottom Sheet Header + Tab Switcher (hidden on desktop > 900px) -->
+      <div id="mobileSheetHeader" class="mobile-sheet-header">
+        <div id="sheetDragHandle" class="sheet-drag-handle" title="上下拖动调节面板高度，或轻点切换展开/收起">
+          <i class="sheet-grabber-bar"></i>
+          <span id="sheetSnapBadge" class="sheet-snap-badge">半屏 ▴▾</span>
+        </div>
+        <nav id="mobileSheetTabs" class="mobile-sheet-tabs" aria-label="手机面板切换">
+          <button class="mob-tab active" data-mob-tab="tools">工坊案几</button>
+          <button class="mob-tab" data-mob-tab="info">诏书品鉴 <span id="mobInfoDot" class="mob-dot hidden"></span></button>
+          <button class="mob-tab" data-mob-tab="collapse">收起赏瓷</button>
+        </nav>
+      </div>
 
       <!-- Right Curatorial Inspector -->
       <aside class="panel panel-right" id="rightPanel">
@@ -933,6 +959,10 @@
           <label class="toggle-row" id="toggleGhostRow">
             <span id="toggleGhostLabel">显示三维残片虚影</span>
             <input id="toggleGhost" type="checkbox" checked />
+          </label>
+          <label class="toggle-row" id="magneticSnapRow">
+            <span>金线轻吸附（贴近目标自动稳形）</span>
+            <input id="chkMagneticSnap" type="checkbox" checked />
           </label>
 
           <div id="missionNavRow" class="mission-nav">
@@ -982,6 +1012,19 @@
             <div id="scoreTeapotWrap" class="hidden ks-pill-box" title="执壶五维器用功能评估"><span>器用</span><strong id="scoreTeapot" class="mono">—</strong></div>
           </div>
           <p id="appraisalComment" class="appraisal-comment"></p>
+
+          <!-- v6.0 Bianjing Literati Collector Appraisal & Valuation Market -->
+          <div id="collectorMarketBox" class="collector-box">
+            <div class="collector-head">
+              <span class="collector-tag" id="collectorNameTag">汴京雅集 · 博古斋主</span>
+              <span id="collectorValuation" class="collector-price mono">润格 — 两</span>
+            </div>
+            <div id="collectorQuote" class="collector-quote">待开窑定评后，雅集藏家将依器型、釉色与窑变奉上题跋与润格。</div>
+            <div class="action-row compact" style="margin-top:4px">
+              <button id="btnSellCollector" class="btn-gold sm">雅集结缘（换匠历）</button>
+              <button id="btnQuickSaveMuseum" class="btn-primary sm">珍藏入馆</button>
+            </div>
+          </div>
         </div>
       </aside>
     </main>
